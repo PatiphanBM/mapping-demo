@@ -35,7 +35,7 @@ last_updated: 2026-11-19
 
 ## เปิด workspace
 
-- เปิด `mti-mapping.code-workspace` ที่ root (VS Code: File → Open Workspace from File) — รวม repo นี้ + `prjInsuranceValidationMapping` + `prjInsuranceValidationWeb` + `prjInsuranceValidationInforms` (อ่านอย่างเดียว)
+- เปิด `mti-mapping.code-workspace` ที่ root (VS Code: File → Open Workspace from File) — รวม repo นี้ + `prjInsuranceValidationMapping` + `prjInsuranceValidationWeb` + `prjInsuranceValidationOrders` (อ่านอย่างเดียว)
 - ทุก repo ต้อง clone ไว้ **folder เดียวกัน** (เช่น `C:\SourceProjects\mapping-demo`, `C:\SourceProjects\prjInsuranceValidationMapping`, …)
 - AI agent (ChatGPT / Codex) อ่าน `AGENTS.md` ของ repo ที่ทำงานอยู่ — ถ้าใช้ ChatGPT แบบแชท ให้แนบ `AGENTS.md` + ไฟล์ในโฟลเดอร์นี้ที่เกี่ยวกับงานไปด้วยทุกครั้ง
 
@@ -78,6 +78,6 @@ last_updated: 2026-11-19
 | `mapping-demo` (repo นี้) | demo + reference · เอกสาร mapping phase 1 |
 | `prjInsuranceValidationMapping` | **โค้ด service Mapping** (.NET 10, schema `mapping`, port 5177) — โครงทำไว้แล้ว อ่าน `AGENTS.md` ของ repo ก่อนเขียน |
 | `prjInsuranceValidationWeb` | หน้าเว็บ (Angular 21 + PrimeNG 21) — หน้า mapping อยู่ `features/mapping/` |
-| `prjInsuranceValidationInforms` | service ที่รับใบ — ไฟล์ contract ตัวจริง `src/Informs/Informs.Api/Contracts/PaInform/pa-inform-1.schema.json` |
+| `prjInsuranceValidationOrders` | service ที่รับใบ — ไฟล์ contract ตัวจริง `src/Orders/Orders.Api/Contracts/PaOrder/pa-order-1.schema.json` |
 
 > ⚠️ `src/MappingDemo.Api/ContractFixtures/pa-inform-v1.json` ใน demo อาจเก่ากว่า contract ตัวจริง (contract เปลี่ยนเป็น `insureds[]` วันที่ 2026-11-12) — ให้ใช้ไฟล์จาก repo Informs เสมอ

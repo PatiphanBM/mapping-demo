@@ -17,7 +17,7 @@
 |---|---|---|---|
 | **prjInsuranceValidationMapping** | `../prjInsuranceValidationMapping` | **service Mapping** (.NET 10, schema `mapping`, :5177) — อ่านไฟล์ partner → JSON `pa-inform/1` → ส่งเข้า Informs · Dev 1 ทำโครงไว้ให้แล้ว โค้ดข้างใน Dev 2 ทำ | ✅ แก้ + commit ได้ |
 | **prjInsuranceValidationWeb** | `../prjInsuranceValidationWeb` | หน้าเว็บ (Angular 21 + PrimeNG 21) — **Dev 2 ทำเฉพาะหน้า mapping** `src/app/features/mapping/` + `core/mapping-api.ts` · ส่วนอื่น (UW / Config) เป็นของ Dev 1 | ✅ เฉพาะส่วน mapping ตามกฎ `CLAUDE.md` ของ Web |
-| **prjInsuranceValidationInforms** | `../prjInsuranceValidationInforms` | service ที่รับใบคำขอ (ของ Dev 1) — มี **JSON Schema ตัวจริง** ของ contract (`src/Informs/Informs.Api/Contracts/PaInform/pa-inform-1.schema.json`) และเป็นตัวอย่างของ worker / outbox / Kafka / HTTP client ที่ Mapping ต้องทำแบบเดียวกัน | ❌ อ่านอย่างเดียว |
+| **prjInsuranceValidationOrders** | `../prjInsuranceValidationOrders` | service ที่รับใบคำขอ (ของ Dev 1) — มี **JSON Schema ตัวจริง** ของ contract (`src/Orders/Orders.Api/Contracts/PaOrder/pa-order-1.schema.json`) และเป็นตัวอย่างของ worker / outbox / Kafka / HTTP client ที่ Mapping ต้องทำแบบเดียวกัน | ❌ อ่านอย่างเดียว |
 | mapping-demo (repo นี้) | `.` | เอกสาร (`docs/mapping-phase-1/`) + โค้ด demo (reference) | เอกสาร ✅ · โค้ด demo ไม่แก้ |
 
 ## แก้โค้ดจาก workspace นี้

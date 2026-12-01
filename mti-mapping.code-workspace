@@ -13,8 +13,8 @@
       "path": "../prjInsuranceValidationWeb"
     },
     {
-      "name": "prjInsuranceValidationInforms (informs)",
-      "path": "../prjInsuranceValidationInforms"
+      "name": "prjInsuranceValidationOrders (orders)",
+      "path": "../prjInsuranceValidationOrders"
     }
   ],
   "settings": {}

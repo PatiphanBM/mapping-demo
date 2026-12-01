@@ -14,7 +14,7 @@ last_updated: 2026-11-16
 
 > **ผู้เอาประกันหลายคน (D-75, 2026-11-12):** `inform.insured` → **`inform.insureds[]`** — 1 คน = 1 risk ของใบ มี `packageCode` (+ `premium` ว่างได้) และ `beneficiaries[]` ของตัวเอง · ตัด `inform.packageCode` / `inform.beneficiaries` ที่หัว · `productCode` + `totalPremium` คงที่หัว · แก้ `pa-inform/1` ตรง ๆ (ยังไม่มี partner ใช้จริง — แนว D-61 / D-63) · mapping MTLS ส่ง `insureds` 1 คน `packageCode` = `MTL2`
 
-> ผู้เรียก: mapping-demo · JSON Schema ฉบับเต็ม: อยู่ในโค้ด `prjInsuranceValidationInforms/src/Informs/Informs.Api/Contracts/PaInform/pa-inform-1.schema.json` (ฝังเข้า assembly · ขอดูได้ที่ `GET /api/pa/informs/schema/1`) · เหตุผล: D-02 – D-06 ใน [rules.md](rules.md) §1–§2
+> ผู้เรียก: mapping-demo · JSON Schema ฉบับเต็ม: อยู่ในโค้ด `prjInsuranceValidationOrders/src/Orders/Orders.Api/Contracts/PaOrder/pa-order-1.schema.json` (ฝังเข้า assembly · ขอดูได้ที่ `GET /api/pa/informs/schema/1`) · เหตุผล: D-02 – D-06 ใน [rules.md](rules.md) §1–§2
 
 ## 1. หลักของ contract
 
