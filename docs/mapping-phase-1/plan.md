@@ -1461,3 +1461,9 @@ Source catalog/การกำหนด fields และสร้าง physical
   3. **Mapping API ไม่ต้องแก้** · ขอ**อย่าเอา predicate `equals` ออก** — เว็บใช้บันทึก case + "ถ้าไม่ตรงค่าไหน" เป็น `caseArms` + `else` (`equals` อยู่ใน compiler / evaluator แต่ไม่อยู่ใน `GET /capabilities` `Predicates`)
   - ถ้า Dev 2 กำลังแก้ไฟล์ในข้อ 1 อยู่ บอก Dev 1 ก่อนจะได้ไม่ชนกัน
   - Dev 1 (11-26): ทำแล้ว — repo Web ยังไม่ commit · ไฟล์ใหม่ `destination-tree.ts/.html` · ลบ `source-mapping-editor.ts/.html` · ลบ `mappingDraftErrors` + `mappingTargetItem` ด้วย (ไม่มีที่ใช้แล้ว) · ข้อมูล / program / API ไม่เปลี่ยน
+
+- [ ] **Q14** (Dev 1, 11-27) **D-88 — เปลี่ยนศัพท์ inform → order ทุกชั้น (architect) · Dev 1 แก้ repo Mapping แทนให้วันนี้ (ผู้ใช้สั่ง) — ขอ Dev 2 หยุดแก้ repo Mapping จนกว่า Dev 1 จะ commit + push branch `feature/rename-inform-to-order` แล้วแจ้งที่นี่** · ทำก่อน UAT
+  - **Orders (เดิม Informs):** service ชื่อ Orders (repo ยังชื่อ `prjInsuranceValidationInforms`) · route `POST /api/pa/orders` · contract **`pa-order/1`** ราก `order` (เดิม `pa-inform/1` ราก `inform`) · คำตอบ `orderId` / `existingOrderId` · docker service `orders` (`http://orders:8080`)
+  - **ใน Mapping (ชื่อกลาง — Mapping เป็น platform D-83 ไม่ใช้ `OrderId`):** `InformId` / `ExistingInformId` → **`DestinationRecordId` / `ExistingDestinationRecordId`** (entity · DTO · JSON ของ API · column `destination_record_id` / `existing_destination_record_id`) · prefix `inform.` ในตัวแปลง → `order.` · connection key `informs` → `orders` · test `Informs*` → `Orders*` · migration แปลงข้อมูลที่บันทึกไว้ (ชื่อ contract · schema · target path `inform.*`)
+  - **Web** แก้แล้ว (commit `7fc5588`): `destinationRecordId` + ป้ายคอลัมน์ "id ปลายทาง" ในหน้าผลการส่ง
+  - เอกสารออกแบบของ Dev 2 (`m4-*.md` ฯลฯ) Dev 1 ไม่แก้ — ศัพท์ใน [glossary.md](glossary.md) / [rules.md](rules.md) จะตามมา
