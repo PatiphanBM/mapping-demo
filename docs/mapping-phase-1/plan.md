@@ -1,7 +1,7 @@
 ---
 title: mapping phase 1 — แผนและความคืบหน้า (ไฟล์กลาง Dev 1 + Dev 2)
 status: draft
-last_updated: 2026-11-25
+last_updated: 2026-12-01
 ---
 
 # mapping phase 1 — แผนและความคืบหน้า
@@ -29,6 +29,126 @@ last_updated: 2026-11-25
 > - ติด / รอ: — (หรือ ติดอะไร รอใคร)
 > - ต่อไป: M2.1
 > ```
+
+### 2026-12-01 — commit/push งาน dropdown, Delimited .txt และสร้าง Mapping ใหม่ (M-48–M-49)
+- เสร็จ: ตามคำสั่งผู้ใช้ commit และ push Web ขึ้น `origin/develop` แยก 2 commits: **`f7a5662`** — `feat(mapping): select file extension and encoding from dropdowns` (`mapping-new.html` / `.ts` / `.spec.ts`) และ **`2b68388`** — `fix(mapping): start a fresh profile from the current editor` (`layout/shell.ts` / `shell.spec.ts`) ตามกฎแยกไฟล์ร่วม; source ตรงกับชุดที่ Web build ผ่าน / tests **160/160** และ Edge QA ผ่านก่อน commit
+- เสร็จ: commit และ push Mapping ขึ้น `origin/develop` เป็น **`3395ee1`** — `feat(mapping): support txt delimited input`; รวม `DelimitedInputLayoutValidator.cs`, `GetCapabilitiesQuery.cs` และ `DelimitedInputReaderTests.cs` ของ M-48; ไม่มี source เพิ่มจากงานที่ผู้ใช้ยืนยัน
+- หลักฐานก่อน commit Mapping: รัน `./scripts/test-e2e.ps1 -OrdersSource ../prjinsurancevalidationinforms -Gate` โดย **build images ใหม่ ไม่ใช้ `-NoBuild`**; script เรียก `scripts/check.ps1` ผ่าน restore/build, unit **39/39**, integration **189/189** (รวม external E2E **9/9**), **ไม่มี skip** และ EF model check ไม่มี pending changes; ส่ง MTLS สมมติครบ **2,556 ใบ** และตรวจ reconciliation ผ่าน; TRX `tests/Mapping.IntegrationTests/TestResults/m4-4-gate.trx`
+- รุ่นปลายทาง: fetch Orders ก่อนรันแล้ว HEAD ของ clean checkout ตรง `origin/develop` ล่าสุด **`f471741764913de7191f83ef78b6ac749e3eb200`**; ใช้ images `insurancevalidation/orders:m44-f47174176491` และ `insurancevalidation/orders-migrator:m44-f47174176491` ที่มี revision label ตรง commit; checkout ยังอยู่ในชื่อ folder เดิม `prjinsurancevalidationinforms` แต่ source เป็น Orders ตาม D-88
+- เอกสาร: รวมสถานะ local ที่ค้างเดิม ผลประเมินไฟล์ `.TXT` แบบไม่เก็บข้อมูลส่วนบุคคล ผลทดสอบ และ M-48/M-49 ใน `plan.md`; pull แบบ fast-forward ก่อนแก้แล้ว up to date และเก็บข้อความของ Dev 1 ครบ
+- กำลังทำ: —
+- ติด / รอ: — สำหรับงาน commit/push ชุดนี้
+- ต่อไป: ใช้ commits ข้างต้นเป็นหลักฐาน source ของ M5.3.7/M5.3.8; ประเด็นธุรกิจ/ปลายทาง VMI และคำถามอื่นยังคงสถานะเดิม ไม่ถือว่าปิดด้วยผล E2E นี้
+
+### 2026-12-01 — ปุ่มสร้าง Mapping ใหม่เริ่มฟอร์มใหม่ได้จากหน้าเดิม (M-49)
+- เสร็จ: หลังผู้ใช้ยืนยัน แก้ `prjInsuranceValidationWeb/src/app/layout/shell.ts` ให้เมนูสร้าง Mapping ใหม่ออกจาก editor ผ่าน guard เดิมก่อนสร้าง component ใหม่; หากยกเลิก คงร่าง/URL เดิม; หากยืนยัน เปิด naming modal ของฟอร์มใหม่โดยไม่ติด `?config=` หรือ fragment เดิม; ไม่ลบ/แก้ร่างที่บันทึกแล้วใน server และไม่เปลี่ยน route/global reuse strategy
+- หลักฐาน: สร้าง `src/app/layout/shell.spec.ts` ใช้ Angular Router จริงร่วมกับ `unsavedChangesGuard`; ก่อนแก้ 4/6 tests ล้มจากการใช้ component เดิม/guard ไม่ทำงาน หลังแก้ผ่าน **6/6** ครอบคลุม URL เดิม, ร่างที่เปิดผ่าน query/fragment, ยกเลิก/ยืนยัน, จากหน้าอื่น, Ctrl/Cmd/Shift/Alt/middle-click และกดซ้ำเร็ว; Web `npm run build` ผ่าน และ `npm run test:ci` ผ่าน **160/160 ใน 15 suites**; `git diff --check` ผ่าน
+- Browser QA: Edge headless แยก profile บน Web :4200 ผ่านกรณียกเลิกแล้วคงชื่อ/instance/URL เดิม, ยืนยันแล้วชื่อว่าง/`configId=null`/naming modal เปิด/component ใหม่ และกดสร้างจากหน้าภาพรวม; ใช้ร่างสมมติในหน่วยความจำ ไม่มีการสร้าง/ลบ/แก้ config ลง DB และปิด browser ทดสอบแล้ว
+- ขอบเขต: source รอบนี้แก้ `shell.ts` และสร้าง `shell.spec.ts` เท่านั้น; คง source งาน dropdown/`.txt` ที่ยังไม่ commit และงานค้างเอกสารเดิมครบ; คง dev server/API local ให้ผู้ใช้; ไม่แก้ backend/contract/delivery, ไม่แตะ DB บริษัท และไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: — สำหรับปุ่มสร้าง Mapping ใหม่; คำยืนยัน source ที่รอในรายการตรวจด้านล่างได้รับแล้ว
+- ต่อไป: ผู้ใช้กดสร้าง Mapping ใหม่จากหน้าเดิมได้; หากมีงานยังไม่บันทึก เลือกยืนยันเพื่อเริ่มอีกชุด หรือยกเลิกเพื่อคงร่างเดิม
+
+### 2026-12-01 — ตรวจปุ่มสร้าง Mapping ใหม่จากหน้าเดิม
+- เสร็จ: ยืนยันอาการตามภาพผู้ใช้ด้วย Edge headless แยก profile และร่างสมมติในหน่วยความจำ; จาก `/mapping/new` กดเมนู `สร้าง Mapping ใหม่` แล้วได้ `NavigationSkipped`, component instance/ชื่อร่างเดิมคงอยู่, `naming=false` และไม่เรียก guard ยืนยันออกจากหน้า; ไม่สร้าง/แก้ config ใน DB และไม่แตะร่างที่ผู้ใช้เปิดอยู่
+- สาเหตุ: `shell.ts` ใช้ `routerLink="/mapping/new"`; เมื่ออยู่ URL นี้แล้ว Router ข้าม navigation จึงไม่สร้างหน้าใหม่หรือเปิด naming modal; `MappingNew` เริ่มต้น state ใน constructor และอ่าน `?config=` จาก snapshot
+- กำลังทำ: เตรียมปรับเฉพาะปุ่มเมนูใน `src/app/layout/shell.ts` พร้อม test `shell.spec.ts` ให้เริ่มหน้าใหม่และเคารพ unsaved-changes guard เดิม โดยเก็บร่างที่บันทึกแล้วไว้
+- ติด / รอ: รอผู้ใช้ยืนยันรายการแก้ source รอบนี้ตาม AGENTS.md; ยังไม่แก้ source เพิ่มจาก M-48
+- ต่อไป: หลังยืนยันจึงแก้และตรวจกรณีกดจากหน้าเดิม/ร่างเดิม/หน้าอื่น รวมถึงยกเลิกการออกจากหน้า; source ชุดก่อนและเอกสารยังไม่ commit/push
+
+### 2026-12-01 — ประเมินไฟล์ .TXT ปัจจุบันเพื่อประกอบการปรับปรุงเท่านั้น
+- เสร็จ: ตามคำขอผู้ใช้ ประเมินไฟล์ที่ระบุด้วยการอ่านในหน่วยความจำและใช้ `DelimitedInputReader` จาก Release build ปัจจุบัน; ไฟล์ 107,220 bytes ไม่มี BOM เป็น Pipe-delimited มี header 119 คอลัมน์ไม่ว่าง/ไม่ซ้ำ และข้อมูล 125 แถว ทุกแถวมี 119 ช่อง; อ่านด้วย `cp874` ผ่าน ไม่มี diagnostics และเทียบค่าดิบครบ **14,875/14,875 ช่อง** ตรงต้นฉบับ; `MaxColumns=256` / ขนาดไฟล์และความยาว field ไม่เป็นข้อจำกัดสำหรับตัวอย่างนี้
+- หลักฐาน: โปรแกรม probe ชั่วคราวนอก repo เรียก DLL ตัวอ่านจริง ได้ 125 records, 119 fields/record, physical lines 2–126; inspect แบบจำกัด 5 records ได้ 119 headers/5 samples; ทดสอบผ่าน API local `POST /api/mapping/inspect-file` โดยใช้ชื่อ `.TXT` จริงกับ layout `.txt`, `cp874`, `delimiter:"|"`, `hasHeader:true` ได้ **HTTP 200**, 119 headers/5 samples/ไม่มี diagnostics; ไม่บันทึกไฟล์หรือ config ลง DB และไม่ส่งปลายทาง
+- ข้อควรตั้งค่า: `utf-8` อ่านไม่ได้ (`InvalidEncoding`, HTTP 400 ทั้ง API inspect และตัวอ่านตรง); ต้องเลือก `cp874` เองสำหรับ Delimited เพราะการลองแก้ภาษาไทยอัตโนมัติใน Web ปัจจุบันมีเฉพาะ Excel; ถ้าปิด `hasHeader` ตัวอ่านจะนำ header เป็นแถวข้อมูลด้วย รวม 126 แถว
+- การแปลงค่า: วันที่ที่ไม่ว่างใน 7 คอลัมน์ผ่าน `DateOnly.TryParseExact` ด้วย `dd/MM/yyyy` ทั้งหมด; บางช่องวันเกิดว่าง ต้องกำหนดการจัดการค่าว่างตาม contract/กฎธุรกิจ และตั้ง input format ให้ชัดเจน เพราะ default ของ date conversion คือ `yyyyMMdd`; ไม่เดารหัสอ้างอิงหรือกฎธุรกิจจากค่าตัวอย่าง
+- ผลประเมิน: ขั้นอ่านไฟล์/อัปโหลดตัวอย่างรองรับได้จริงด้วย config ที่ถูกต้อง โดยไม่ต้องเพิ่ม parser เฉพาะ partner; header มีข้อมูลรถยนต์ เช่น `plate no.`, `chassis`, `engine`, `cc` จึงยังไม่มีหลักฐานว่าจบขั้นแปลง/ส่งปลายทางได้; local catalog ที่ตรวจมี contract PA เดิม (`/api/pa/informs`) และไม่พบ VMI; ต้องมี profile/contract/mapping ที่ตรงงานก่อนทดสอบครบกระบวนการ
+- ขอบเขต: ใช้ไฟล์จริงเป็นหลักฐานประเมินเฉพาะครั้งนี้เท่านั้นตามคำสั่งผู้ใช้ ไม่ยกเป็น default/แบบหลัก/กฎกลาง ไม่คัดลอกไฟล์หรือค่าบุคคลลง repo/test fixture/เอกสาร; ไม่แก้ source เพิ่มจากงาน M-48, ไม่แตะ DB บริษัท, ไม่ activate profile และไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการประเมิน; การยืนยันครบถึงปลายทางอยู่นอกผลตรวจครั้งนี้
+- ต่อไป: หากต้องใช้งานจริง ให้กำหนด contract ปลายทางและ Mapping Profile ของงานนั้น แล้วทดสอบด้วยข้อมูลสมมติที่มีโครงสร้างเทียบเท่า โดยคงแนวทาง platform/config ตาม D-83
+
+### 2026-12-01 — Extension / Encoding เป็น dropdown และ Delimited รองรับ .txt (M-48)
+- เสร็จ: ตามคำยืนยันผู้ใช้ ปรับ Web `mapping-new.html` / `mapping-new.ts` ให้ Extension เลือกจาก capabilities ตาม format และ Encoding เลือก `utf-8` / `cp874` พร้อมคงค่าเดิมของ config; Mapping `DelimitedInputLayoutValidator.cs` / `GetCapabilitiesQuery.cs` ใช้รายการ `.csv` / `.tsv` / `.txt` ร่วมกัน
+- หลักฐาน: Web `npm run build` ผ่าน และ `npm run test:ci` **154/154**; Mapping unit tests **39/39** และ integration tests กลุ่ม Input / MappingCatalogApiTests / MappingConfigsApiTests / MappingPreviewApiTests **36/36** ผ่าน; ก่อนแก้ test ของ `.txt` ล้มด้วย `InvalidDelimitedLayout` ที่ `inputLayout.extension` และ capabilities ไม่มี `.txt` แล้วผ่านหลังแก้; ครอบคลุม `.txt` แบบ Pipe/UTF-8 มี header และ Pipe/cp874 ไม่มี header พร้อม quoted fields ภาษาไทย
+- Runtime: รีสตาร์ตเฉพาะ Mapping API local เป็น Release build ใหม่ (launcher PID 29084); `GET /api/mapping/capabilities` คืน Delimited `.csv` / `.tsv` / `.txt`; `/health/ready` และ Web `/mapping/new` ตอบ **HTTP 200**; คง Angular dev server เดิมไว้ให้ใช้งาน
+- Browser QA: Edge headless profile ชั่วคราว ตรวจทั้งสองช่องเป็น combobox, Extension มี `.csv` / `.tsv` / `.txt`, Encoding มี `utf-8` / `cp874`, เลือก `.txt` + `cp874` แล้วไม่มี extension error และส่วนตั้งค่าไม่ล้นที่ **1440 / 600 px**; ใช้ draft เฉพาะในหน่วยความจำโดยไม่สร้าง/บันทึก config ลง DB และปิด browser ทดสอบแล้ว
+- ขอบเขต: แก้ Web 3 ไฟล์ (รวม `mapping-new.spec.ts`) และ Mapping 3 ไฟล์ (รวม `DelimitedInputReaderTests.cs`); ไม่แตะ contract/delivery หรือ DB บริษัท; ไม่ได้รัน external Orders E2E / `scripts/check.ps1` ทั้งชุด และยังไม่ commit/push; เก็บงานค้างเอกสารเดิมครบ
+- กำลังทำ: —
+- ติด / รอ: — สำหรับงาน dropdown / `.txt`
+- ต่อไป: ผู้ใช้ refresh หน้า Web แล้วเลือก Delimited → `.txt` และ Encoding ที่ตรงกับไฟล์
+
+### 2026-12-01 — เปิดหน้าบ้านและหลังบ้าน local จากโค้ดล่าสุด
+- เสร็จ: ตามคำขอผู้ใช้ เปิด Docker Desktop และ start containers เดิม PostgreSQL :5433 / Kafka :9094; เปิด Angular :4200 จาก Web `e0dc4de` (PID 15136) และ Mapping API :5177 จาก `7722bb4` ด้วย `dotnet run --launch-profile local` พร้อม build (launcher PID 10068, API PID 32352) แบบ background
+- หลักฐาน: Angular build ผ่านและเปิด watch mode; `/mapping/new`, Mapping `/health/live`, `/health/ready`, `/scalar/v1`, `GET /api/mapping/mapping-configs` และ `GET /api/mapping/contracts` ตอบ **HTTP 200**; API log ยืนยัน environment `Local`; PostgreSQL/Kafka เป็น **healthy** และ repo Web/Mapping ไม่มีงานค้าง
+- ขอบเขต: เปิด Web/Mapping และตรวจ HTTP/health เท่านั้น; ไม่ได้เปิด Orders container เดิม, ไม่ทดสอบ external delivery E2E, ไม่แก้ source หรือสั่ง migration/commit/push; เก็บงานค้างเดิมในเอกสารไว้ครบ
+- กำลังทำ: —; คง processes/containers ให้ผู้ใช้ใช้งานต่อ
+- ติด / รอ: — สำหรับการเปิด Web/Mapping local
+- ต่อไป: ผู้ใช้เปิด Web :4200/mapping/new และ Mapping API :5177/scalar/v1
+
+### 2026-12-01 — pull ทั้ง workspace โดยเก็บงานค้างครบ
+- เสร็จ: pull `develop` ทั้ง 4 repo แบบ fast-forward; mapping-demo `57531ec`, Mapping `7722bb4`, Web `e0dc4de` และ Orders (checkout เดิม `prjInsuranceValidationInforms`) `f471741`; ทั้งหมดมี HEAD ตรงกับ `origin/develop`
+- หลักฐาน: สำรองงานค้าง `plan.md` ใน stash `997715bf923d79c7da644854333105a7ffb052c7` (`codex-before-pull-2026-12-01-preserve-plan`); คืนด้วย `stash apply --index` ไม่มี conflict และ `git patch-id --stable` ก่อน/หลังตรงกัน; เก็บ stash เดิมทั้งหมดไว้ และรับข้อความ Q14/Q15 ของ Dev 1 ครบ
+- ขอบเขต: รับอัปเดต D-88 และ migration bundle จาก remote เท่านั้น; ไม่แก้ source เพิ่ม, ไม่เปลี่ยนชื่อ folder checkout, ไม่รัน migration/build/tests/E2E และไม่ commit/push; repo โค้ดทั้ง 3 ไม่มีงานค้าง
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการ pull; ข้อจำกัด pull เอกสารในรายการหยุดระบบด้านล่างได้รับการแก้ไขแล้ว
+- ต่อไป: คง Web :4200 และ Mapping API :5177 ในสถานะหยุดตามคำขอผู้ใช้ (ตรวจแล้วไม่มี TCP listener); repo ปลายทางยังอยู่ใน folder `prjInsuranceValidationInforms` แม้ workspace ที่รับมาอ้างชื่อ `prjInsuranceValidationOrders`
+
+### 2026-12-01 — หยุดหน้าบ้านและหลังบ้าน local
+- เสร็จ: ตามคำขอผู้ใช้ หยุด Angular :4200 (PID 24712), Mapping API :5177 (PID 31556) และ dotnet launcher (PID 27740)
+- หลักฐาน: ตรวจ TCP listeners หลังหยุดแล้ว ไม่พบพอร์ต 4200 และ 5177 เปิดรับการเชื่อมต่อ
+- ขอบเขต: หยุดเฉพาะ Web/Mapping processes; ไม่แก้ source หรือหยุด containers; เก็บงานค้างเดิมในเอกสารไว้ทั้งหมด
+- กำลังทำ: —
+- ติด / รอ: `git pull --ff-only` ของ repo เอกสารก่อนบันทึกสถานะถูก Git ยกเลิก เพราะ remote เปลี่ยน `plan.md` ที่มีงานค้างในเครื่อง; ไม่ได้ stash/commit หรือรวมข้อความจาก remote รอบนี้
+- ต่อไป: คง Web และ Mapping API ในสถานะหยุด; รวมเอกสารจาก remote โดยสำรองงานค้างก่อน เมื่อทำงาน pull ครั้งถัดไป
+
+### 2026-11-30 — เปิดหน้าบ้านและหลังบ้านจากโค้ดหลัง pull
+- เสร็จ: ตามคำขอผู้ใช้ เปิด Docker Desktop แล้ว start containers เดิม PostgreSQL :5433, Kafka :9094 และ Informs :5176 โดยใช้ volumes/ข้อมูลเดิม; เปิด Angular :4200 จาก Web `b44b22a` (PID 24712) และ Mapping API :5177 จาก `a741b60` ด้วย `dotnet run --launch-profile local` พร้อม build (launcher PID 27740, API PID 31556) แบบ background
+- หลักฐาน: Angular build ผ่านและเปิด watch mode; `/mapping/new` ตอบ **HTTP 200**; Mapping `/health/live`, `/health/ready` และ `/scalar/v1` ตอบ **HTTP 200**; API log ยืนยัน environment `Local`; PostgreSQL/Kafka เป็น **healthy** และ Informs `/health/ready` ตอบ **HTTP 200**; repo Web/Mapping ไม่มีงานค้าง
+- ขอบเขต: เปิด runtime และตรวจ HTTP/health เท่านั้น ไม่ใช่ browser QA หรือ external delivery E2E; Informs ใช้ container เดิม image `insurancevalidation/informs:m44-f1eca8df71af` ไม่ได้ rebuild ตาม checkout `8c35754`; ไม่แก้ source หรือสั่ง migration/commit/push
+- กำลังทำ: —; คง processes/containers ให้ผู้ใช้ใช้งานต่อ
+- ติด / รอ: — สำหรับการเปิดใช้งาน local
+- ต่อไป: ผู้ใช้เปิด Web :4200/mapping/new และ Mapping API :5177/scalar/v1
+
+### 2026-11-27 — เปิดหน้าบ้านและหลังบ้านหลังรับ D-87
+- เสร็จ: ตามคำขอผู้ใช้ เปิด Angular :4200 จาก Web `c555971` (PID 14824) และ Mapping API :5177 จาก `4897898` ด้วย `dotnet run --launch-profile local` พร้อม build (dotnet PID 26116); ใช้ PostgreSQL/Kafka/Informs containers เดิมที่รันอยู่แล้ว
+- หลักฐาน: Angular build ผ่าน; `/mapping/new` ตอบ **HTTP 200**; Mapping `/health/live`, `/health/ready` และ `/scalar/v1` ตอบ **HTTP 200**; API log ยืนยัน environment `Local`; repo Web/Mapping ไม่มีงานค้างหลังเปิด
+- ขอบเขต: เปิด runtime และตรวจ HTTP/health เท่านั้น ไม่ใช่ browser QA หรือ external delivery E2E; ไม่อัปเดต Informs container, ไม่แก้ source และไม่สั่ง migration/commit/push
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการเปิดใช้งาน local
+- ต่อไป: ผู้ใช้ใช้งาน Web :4200 และ Mapping API :5177/scalar/v1; คง processes ให้ใช้งานต่อ
+
+### 2026-11-27 — pull รอบถัดมาโดยเก็บงานค้างครบ
+- เสร็จ: pull `develop` ทั้ง 4 repo แบบ fast-forward; mapping-demo `38f0ecc` (เพิ่ม D-87/Q13) และ Web `c555971` (ขั้น ② ตั้งค่าตามปลายทาง); Mapping `4897898` และ Informs checkout `7346b99` ล่าสุดอยู่แล้ว
+- หลักฐาน: สำรองงานค้างทั้งหมดของ `plan.md` ใน stash `17387b8b34a545f5b5d073a0c0df38d62d0e3a26`; คืนงานด้วย `stash apply --index` สำเร็จ ไม่มี conflict และตรวจ `git patch-id --stable` ก่อน/หลังตรงกัน; เก็บ stash ใหม่และ stash เดิมไว้ครบ; ทั้ง 4 repo มี HEAD ตรงกับ `origin/develop`
+- ขอบเขต: รับโค้ด/เอกสารจาก remote และบันทึกสถานะเท่านั้น; ไม่รัน build/tests/E2E, ไม่แก้ source เพิ่ม และไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการ pull
+- ต่อไป: คง Web และ Mapping API ในสถานะหยุดตามคำขอผู้ใช้; Q13 เป็นข้อมูลแจ้งจาก Dev 1 ที่รับมา ยังไม่ได้ review implementation รอบนี้
+
+### 2026-11-27 — หยุดหน้าบ้านและหลังบ้าน local ตามคำขอผู้ใช้
+- เสร็จ: หยุด Angular :4200 (PID 34884), Mapping API :5177 (PID 20788) และ dotnet launcher (PID 21732)
+- หลักฐาน: ตรวจ TCP listeners หลังหยุดแล้ว ไม่พบพอร์ต 4200 และ 5177 เปิดรับการเชื่อมต่อ
+- ขอบเขต: หยุดเฉพาะ Web/Mapping processes; ไม่มีการแก้ source หรือหยุด containers ของ PostgreSQL/Kafka/Informs
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: คง Web และ Mapping API ไว้ในสถานะหยุดจนกว่าผู้ใช้สั่งเปิด
+
+### 2026-11-27 — pull โดยเก็บงานค้างและเปิดหน้าบ้าน/หลังบ้าน local
+- เสร็จ: pull `develop` ทั้ง 4 repo แบบ fast-forward; Mapping `4897898`, Web `057db4b`, Informs checkout `7346b99`, mapping-demo `4a05bd3`; งานค้างเดิมใน `plan.md` คงเดิม (ตรวจ SHA-256 ก่อน/หลัง pull ตรงกัน) และสำรองเพิ่มใน stash `674adaddc5a75b179db11cb1db807066461efbd8` โดยเก็บ stash เดิมไว้
+- เสร็จ: ตามคำขอผู้ใช้ เปิด Angular dev server :4200 (PID 34884) และ Mapping API :5177 ด้วย `dotnet run --launch-profile local` พร้อม build โค้ดหลัง pull (dotnet PID 21732); PostgreSQL/Kafka/Informs containers เดิมรันอยู่แล้ว
+- หลักฐาน: `/mapping/new` ตอบ **HTTP 200**; Mapping `/health/live`, `/health/ready` และ `/scalar/v1` ตอบ **HTTP 200**; Angular build ผ่านและ Mapping log ยืนยัน environment `Local`
+- ขอบเขต: เปิด runtime และตรวจ HTTP/health; ไม่ใช่ผล external delivery E2E และไม่ได้ rebuild/update Informs container ตาม checkout ใหม่; ไม่มีการแก้ source หรือสั่ง migration/commit/push รอบนี้
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการเปิดหน้า Mapping และ API local
+- ต่อไป: ผู้ใช้ใช้งาน Web :4200 และ Mapping API :5177/scalar/v1; คง processes ให้ใช้งานต่อ
+
+### 2026-11-26 — เปิดหน้าบ้านและหลังบ้าน local กลับให้ใช้งาน
+- เสร็จ: ตามคำขอผู้ใช้ ตรวจพบ Web :4200 และ Mapping :5177 ยังรันอยู่ แต่ Mapping readiness เป็น **503** เพราะ Docker Engine หยุดและ PostgreSQL local ไม่ทำงาน; สั่ง restart Docker Desktop สำเร็จ แล้วเปิด containers เดิม PostgreSQL/Kafka/Informs กลับ โดยใช้ volumes/ข้อมูลเดิม
+- หลักฐาน: Web URL เดิม `/mapping/new?config=01a20767-7148-781e-a651-c1f57eca2b44` ตอบ **HTTP 200**; Mapping `/health/live`, `/health/ready` และ `/scalar/v1` ตอบ **HTTP 200**; Informs `/health/ready` ตอบ **HTTP 200**; PostgreSQL :5433 และ Kafka :9094 เป็น **healthy**
+- ขอบเขต: เปิด runtime เดิมและตรวจ HTTP/health เท่านั้น ไม่ใช่ผล external delivery E2E; Informs ใช้ container เดิม image `insurancevalidation/informs:m44-f1eca8df71af`; ไม่มีการแก้ source Web/Mapping หรือรัน migration รอบนี้
+- กำลังทำ: —
+- ติด / รอ: — สำหรับหน้า Mapping และ dependency local ที่เปิดรอบนี้
+- ต่อไป: ผู้ใช้เปิด Web :4200 และ Mapping API :5177/scalar/v1; คง processes/containers ให้ใช้งานต่อ
 
 ### 2026-11-25 — commit/push การ์ดจับคู่และรวม array (M-46–M-47)
 - เสร็จ: ตามคำสั่งผู้ใช้ commit และ push Web ขึ้น `origin/develop` แล้ว 2 commits: **`34414e5`** — `feat(mapping): group array mappings in source destination cards` (โค้ด/tour/tests 8 ไฟล์) และ **`0c2bc9e`** — `style(mapping): style grouped destination mapping cards` (เฉพาะ `src/styles.scss` ตามกฎไฟล์ร่วม)
@@ -972,6 +1092,10 @@ last_updated: 2026-11-25
 
 Source catalog/การกำหนด fields และสร้าง physical Source Table ผ่าน Web ผู้ใช้เลือกแล้วตาม M-16 และเพิ่ม M1.5; ผู้ใช้ขอ reader/API/Web สำหรับ Excel/Delimited/FixedWidth แล้ว จึงเพิ่ม M2.6/M2.7 และ Q9 เพื่อให้ Dev 1/PM ตกลง scope/เป้า ส่วน Table verification/impact admin เพิ่มเติม, destination อื่น, generic contract/profile admin, business resend/rollout ยังอยู่ใน [feature matrix](api-implementation-plan.md#2-ขอบเขตและการเทียบ-feature) และ Q2/Q3
 
+  - [x] **M5.3.7** Extension / Encoding เป็น dropdown และ Delimited รองรับ `.txt` — เสร็จเมื่อ: Extension อิง capabilities ตาม format, เลือก Encoding ได้และ config เดิมคงค่า, parser/capabilities รองรับ `.txt`, build/tests ผ่าน · เป้า 12-01 · ✅ 12-01 Web **`f7a5662`** / Mapping **`3395ee1`** push `origin/develop` แล้ว; Web build / tests รุ่นสุดท้าย **160/160**, Mapping gate unit **39/39**, integration **189/189** รวม external E2E **9/9** ไม่มี skip กับ Orders `f471741` ตาม §1/M-48
+
+  - [x] **M5.3.8** สร้าง Mapping ใหม่จาก editor เดิมได้ — เสร็จเมื่อ: เปิดฟอร์ม/ชื่อใหม่ได้จาก URL เดิมและร่างที่มี query, เคารพ guard ยืนยันออกจากหน้า, ไม่ลบร่าง server, จากหน้าอื่น/modified-click/กดซ้ำทำงานถูกต้อง, build/tests/browser QA ผ่าน · เป้า 12-01 · ✅ 12-01 Web **`2b68388`** push `origin/develop` แล้ว; build / tests **160/160**, regression Router **6/6**, Edge QA ผ่านตาม §1/M-49
+
 ## 4. การตัดสินใจของ mapping (`M-xx`)
 
 > เรื่องภายใน mapping ที่ Dev 2 ตัดสินเองได้ (ตารางใน schema `mapping`, วิธีอ่านไฟล์, retry / ความขนาน, โครง config mapping, หน้าเว็บ mapping) · เรื่องที่กระทบ contract / เส้นแบ่งงาน / ขอบเขต / วันส่งงาน → ไป §5 ก่อน
@@ -1351,6 +1475,19 @@ Source catalog/การกำหนด fields และสร้าง physical
 - **ตัวอย่างสมมติ:** source `no` → `inform.beneficiaries[1].seq` และ `[2].seq` อยู่ card `inform.beneficiaries[]` เดียว; `inform.drivers[1].seq` อีก card; ภายในยังเก็บ zero-based paths เดิม ไม่เพิ่มหรือแก้ contract
 - **ขอบเขต:** จัดกลุ่มเฉพาะ view และคง assignments/expressions/emitWhen เดิม; แสดงเงื่อนไขครั้งเดียวต่อ index แม้จับคู่หลาย field, เลือก array ซ้ำรวม card เดิม, ย้ายกลุ่มและลบเฉพาะ mappings ของ source ที่แก้โดยไม่ล้างข้อมูล source อื่น; scalar ยังแยก card และ array ไม่มีส่วนแปลงค่าใต้กรอบตามคำยืนยันก่อนหน้า
 - **ไม่เลือก:** สร้าง card ใหม่ทุกครั้งที่เพิ่ม index, รวม array ลูกคนละ parent หรือเปลี่ยน Transformation Program/API เพื่อรองรับรูปแบบหน้าจอ; ยืนยัน/ยกเลิกทั้งชุดตาม M-45 และคง dev server ให้ผู้ใช้
+
+### M-48 เลือก Extension / Encoding จาก dropdown และอ่าน Delimited .txt
+- **ตัดสิน (2026-12-01):** ตามคำขอและคำยืนยันผู้ใช้ Extension เป็น dropdown จาก `GET /capabilities` ของ format ที่เลือก; Delimited รองรับ `.csv` / `.tsv` / `.txt`; Encoding เป็น dropdown มี `utf-8` / `cp874` และเพิ่มค่าเดิมที่ config ใช้อยู่ในตัวเลือกโดยไม่เปลี่ยนค่าทิ้ง
+- **ทำไม:** ป้องกันพิมพ์ค่าไม่ตรงที่ server รองรับ และรองรับไฟล์ข้อความที่ใช้ตัวคั่นจริงตามภาพของผู้ใช้; validator กับ capabilities ใช้รายการ extension เดียวกันตามรูปแบบที่ Excel ใช้อยู่
+- **ตัวอย่างสมมติ:** `{kind:"Delimited", extension:".txt", encoding:"utf-8", delimiter:"|", hasHeader:true}` อ่าน header `reference|amount|note` และแถว `R001|000180|"สมมติ|หนึ่ง"` ได้ `{reference:"R001", amount:"000180", note:"สมมติ|หนึ่ง"}` โดยคงข้อความดิบ; Fixed-width `.txt` ยังเลือก format และ layout ของตัวเอง
+- **ไม่เลือก:** เพิ่ม `.txt` เฉพาะหน้า Web แล้ว server ยังปฏิเสธ หรือบังคับเปลี่ยน Encoding ที่ config เก่าใช้อยู่; ไม่เปลี่ยน business fields / contract / delivery
+
+### M-49 ปุ่มสร้าง Mapping ใหม่เริ่ม editor ใหม่ได้แม้อยู่หน้าเดิม
+- **ตัดสิน (2026-12-01):** ตามคำขอและคำยืนยันผู้ใช้ ปุ่ม `สร้าง Mapping ใหม่` ต้องเปิดฟอร์มว่างพร้อมตั้งชื่อใหม่จากหน้าใดก็ได้; ถ้าอยู่ `/mapping/new` ให้ผ่าน leave guard เดิมก่อนออกไป `/mapping` แบบ `skipLocationChange` แล้วเปิด `/mapping/new` เพื่อสร้าง component ใหม่; ยกเลิก guard แล้วหยุดทันที คงร่างเดิม
+- **ทำไม:** Router ข้าม URL เดิมด้วย `NavigationSkipped` และยัง reuse component เมื่อเปลี่ยนเฉพาะ query; state ที่เริ่มใน constructor จึงไม่ถูก reset; การออกผ่าน guard แล้วเปิดใหม่ใช้กลไกเดิมโดยไม่ต้องล้าง state ของ editor ทุก field เอง
+- **ตัวอย่างสมมติ:** เปิดร่าง A ที่ `/mapping/new?config=synthetic#fields` → กดสร้างใหม่ → ยกเลิกคำเตือน = คงร่าง A/URL เดิม; ยืนยัน = เปิด `/mapping/new` และ naming modal ว่าง ส่วนร่าง A ที่บันทึกแล้วคงอยู่ใน server
+- **ขอบเขต:** เปลี่ยนเฉพาะเมนู Mapping ของ Shell; ทางผ่านไม่เพิ่ม URL ลง browser history, กันกดซ้ำระหว่าง navigation และเก็บ href ตาม base path เพื่อให้ Ctrl/Cmd/Shift/Alt/middle-click ใช้ native link ได้
+- **ไม่เลือก:** reload ทั้งเว็บ, เปลี่ยน global RouteReuseStrategy หรือ reset state ของ editor ด้วยรายการ field ที่ต้องตามแก้ในอนาคต; ไม่แตะ business rules / API / contract และไม่ลบร่างอัตโนมัติ
 
 ## 5. คำถาม / ข้อเสนอ (Dev 1 ↔ Dev 2)
 
