@@ -66,4 +66,6 @@ R001|000180|สมมติ
 - Web build ผ่าน และ tests 164/164; browser QA 1440 px ด้วย API จำลองผ่าน Auto/manual/สลับ format/serialized layout; ปิดบริการ QA แล้วโดยคง Web/API ของผู้ใช้ในสถานะหยุด
 - Mapping Release build ผ่าน; reader/API/regression ที่เกี่ยวข้อง 31/31, import 11/11, unit 39/39; ใช้ test files `DelimitedInputReaderTests.cs`, `MappingPreviewApiTests.cs`, `DelimitedFileImportTests.cs` ตามโครง repo เดิม
 - PostgreSQL integration ยืนยัน config/version เดียวอ่าน UTF-8 และ cp874 คนละไฟล์ได้โดยไม่ใช้ sample, ค่า raw ตรงและ retry ไม่เพิ่มแถว/งานซ้ำ; malformed file ถูก Blocked ก่อนเริ่มเขียน Source
-- ไม่ใช้ไฟล์จริงของ partner เป็น fixture ไม่รัน delivery/external E2E ในงานนี้ และยังไม่ commit/push
+- ไม่ใช้ไฟล์จริงของ partner เป็น fixture; ตอน commit รัน `scripts/test-e2e.ps1 -OrdersSource ../prjinsurancevalidationinforms -Gate` กับ clean Orders `origin/develop` ล่าสุด **`db41b71917257cbf7a07c8a410eb4ee1ecb947f1`** โดย build images `m44-db41b7191725` ใหม่ ไม่ใช้ `-NoBuild`; Release build, unit **39/39**, integration **197/197** รวม external E2E **9/9** ไม่มี skip และ EF model ตรง migration
+- Full MTLS E2E ยืนยัน Source/outputs/delivered/dispatched **2,556** เท่ากันและ cancelled **3**; source Mapping **`c00ff39`** / Web **`cea873a`** (พร้อม label **`bc26383`**) commit/push `origin/develop` แล้ว; transcript และ TRX อ้างใน `plan.md` §1
+- ก่อน gate ย้าย Docker disk ไป `D:\DockerData\disk` หลังผู้ใช้อนุญาตและตรวจ SHA-256 สำเนาตรงต้นฉบับ; เก็บ offline backup ไว้ ไม่ reset volumes; จบงาน Web/API :4200/:5177 ยังคงหยุด

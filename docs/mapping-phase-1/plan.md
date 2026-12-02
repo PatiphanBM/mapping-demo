@@ -30,6 +30,18 @@ last_updated: 2026-12-02
 > - ต่อไป: M2.1
 > ```
 
+### 2026-12-02 — ย้ายที่เก็บ Docker และ commit/push Auto Encoding สำเร็จ
+- เสร็จ: ผู้ใช้อนุญาตย้ายข้อมูล Docker ไป `D:\DockerData` โดยรักษาข้อมูลเดิม; fetch/status ของเอกสาร/Mapping/Web และ Orders แล้ว ไม่มี behind; Orders ล่าสุดยังเป็น clean **`db41b71917257cbf7a07c8a410eb4ee1ecb947f1`**
+- เสร็จ: หยุด Docker Desktop/WSL แล้วคัดลอก `docker_data.vhdx` ไป **`D:\DockerData\disk\docker_data.vhdx`** และเก็บสำรอง **`D:\DockerData\backup-before-first-start\docker_data.vhdx`**; SHA-256 ของต้นฉบับและสำเนาทั้งสองตรง **`E9F1C7CD3C1D2AB696FF8E43F967E535447DA5C8162E5E800B12C24DA89B4EBD`** (23,715,643,392 bytes); เก็บหลักฐาน `D:\DockerData\relocation-verification.json` และสำรอง settings เดิมไว้
+- เสร็จ: ย้าย directory เดิมไป `disk.before-move-20261202`, สร้าง NTFS junction จาก `%LOCALAPPDATA%\Docker\wsl\disk` ไป `D:\DockerData\disk` แล้วลบเฉพาะไฟล์ต้นฉบับที่ซ้ำหลังตรวจสำเนาครบ; คืน C เป็น **22.23 GB**; ไม่เปลี่ยน Docker settings/reset volumes; Docker Engine **29.8.0** กลับมาและมองเห็น containers/volumes เดิม, PostgreSQL/Kafka container ID เดิม healthy และ `pg_isready` ผ่าน
+- เสร็จ: `scripts/test-e2e.ps1 -OrdersSource ../prjinsurancevalidationinforms -Gate` ผ่านกับ Orders ล่าสุด **`db41b71917257cbf7a07c8a410eb4ee1ecb947f1`**; build API/migrator images **`m44-db41b7191725`** ใหม่พร้อม revision label ตรง checkout ไม่ใช้ `-NoBuild`; Mapping Release build, unit **39/39**, integration **197/197** รวม external E2E **9/9**, **ไม่มี skip**, และ EF model ตรง migration; integration ใช้ **16 นาที 2 วินาที**
+- หลักฐาน: transcript **`D:\Temp\codex-auto-precommit-gate-20261202-after-docker-move.log`** และ `tests/Mapping.IntegrationTests/TestResults/m4-4-gate.trx` ใน repo Mapping; Full MTLS ยืนยัน `source_rows=2556; outputs=2556; delivered=2556; dispatched=2556; cancelled=3`, schema SHA-256 **`7425f7568ed63ba926f9884051eca0b23c4061877809a4b2532eac1fbd81b1bc`**; ใช้เฉพาะข้อมูลทดสอบและ DB ใน Docker
+- เสร็จ: commit/push Mapping **`c00ff39`** — `feat(mapping): detect delimited file encoding automatically` (6 ไฟล์) ก่อน push Web **`bc26383`** — label Delimited และ **`cea873a`** — Auto Encoding/default/tests (หลักฐาน Web build/tests **164/164** ของ source ชุดเดียวกัน); ทั้งสอง repo worktree สะอาดและ HEAD ตรง `origin/develop`; เอกสารรอบก่อน push แล้วที่ **`2f49589`** และรอบนี้ปรับผลล่าสุดใน plan/แบบ Auto
+- Runtime สุดท้าย: ตรวจ **4200 / 5177 ไม่มี listener**; มีเพียง PostgreSQL/Kafka containers เดิม running/healthy ไม่เหลือ test containers; C ว่าง **21.87 GB**, D ว่าง **162.46 GB** โดยเก็บ offline backup ก่อนเริ่ม Docker ไว้ครบ
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการย้าย Docker และ commit/push งานนี้
+- ต่อไป: คง Web/API ในสถานะหยุด; เก็บ `D:\DockerData\backup-before-first-start` และหลักฐานย้ายไว้ ไม่ลบสำรองอัตโนมัติ
+
 ### 2026-12-02 — หยุดระบบและเริ่ม commit/push งาน Auto Encoding
 - เสร็จ: ตามคำสั่งผู้ใช้ หยุด Angular :4200 (PID 8500), Mapping API :5177 (PID 11176); dotnet launcher PID 13232 ออกจากการทำงานแล้ว; ตรวจว่า **4200 / 5177** ไม่มี TCP listener
 - เสร็จ: commit Web แยกงานชื่อ Delimited เป็น **`bc26383`** — `fix(mapping): simplify delimited format label` และงานฟอร์ม Auto/tests เป็น **`cea873a`** — `feat(mapping): default delimited encoding to automatic`; ใช้หลักฐาน build/tests **164/164** และ browser QA ของ source ชุดเดียวกันที่ผ่านแล้ว; ยังไม่ push ระหว่างรอ backend
@@ -1182,7 +1194,7 @@ Source catalog/การกำหนด fields และสร้าง physical
 
   - [x] **M5.3.8** สร้าง Mapping ใหม่จาก editor เดิมได้ — เสร็จเมื่อ: เปิดฟอร์ม/ชื่อใหม่ได้จาก URL เดิมและร่างที่มี query, เคารพ guard ยืนยันออกจากหน้า, ไม่ลบร่าง server, จากหน้าอื่น/modified-click/กดซ้ำทำงานถูกต้อง, build/tests/browser QA ผ่าน · เป้า 12-01 · ✅ 12-01 Web **`2b68388`** push `origin/develop` แล้ว; build / tests **160/160**, regression Router **6/6**, Edge QA ผ่านตาม §1/M-49
 
-  - [x] **M5.3.9** Encoding อัตโนมัติสำหรับ Delimited — เสร็จเมื่อ: Delimited ใหม่มี Auto เป็นค่าเริ่มต้น, config เดิมเลือก Encoding เองได้, inspect/preview/import อ่าน UTF-8/cp874/BOM ด้วยนโยบายเดียวกันทั้งไฟล์ก่อนเขียน Source และ tests/build ที่เกี่ยวข้องผ่าน · เป้า 12-02 · ✅ 12-02 Web build/tests **164/164**, Mapping unit **39/39**, reader/API/regression **31/31** และ import **11/11**, browser QA 1440 px ตาม §1; source ยังไม่ commit · [แบบ](delimited-auto-encoding-design.md) / M-50
+  - [x] **M5.3.9** Encoding อัตโนมัติสำหรับ Delimited — เสร็จเมื่อ: Delimited ใหม่มี Auto เป็นค่าเริ่มต้น, config เดิมเลือก Encoding เองได้, inspect/preview/import อ่าน UTF-8/cp874/BOM ด้วยนโยบายเดียวกันทั้งไฟล์ก่อนเขียน Source และ tests/build ที่เกี่ยวข้องผ่าน · เป้า 12-02 · ✅ 12-02 Mapping **`c00ff39`** / Web **`cea873a`** push `origin/develop` แล้ว; Web build/tests **164/164**, Mapping gate unit **39/39**, integration **197/197** รวม external E2E **9/9** ไม่มี skip กับ Orders **`db41b71`**, EF model ตรง migration, browser QA 1440 px ตาม §1 · [แบบ](delimited-auto-encoding-design.md) / M-50
 
 ## 4. การตัดสินใจของ mapping (`M-xx`)
 
