@@ -1,7 +1,7 @@
 ---
 title: mapping phase 1 — แผนและความคืบหน้า (ไฟล์กลาง Dev 1 + Dev 2)
 status: draft
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 ---
 
 # mapping phase 1 — แผนและความคืบหน้า
@@ -29,6 +29,92 @@ last_updated: 2026-12-01
 > - ติด / รอ: — (หรือ ติดอะไร รอใคร)
 > - ต่อไป: M2.1
 > ```
+
+### 2026-12-02 — หยุดระบบและเริ่ม commit/push งาน Auto Encoding
+- เสร็จ: ตามคำสั่งผู้ใช้ หยุด Angular :4200 (PID 8500), Mapping API :5177 (PID 11176); dotnet launcher PID 13232 ออกจากการทำงานแล้ว; ตรวจว่า **4200 / 5177** ไม่มี TCP listener
+- เสร็จ: commit Web แยกงานชื่อ Delimited เป็น **`bc26383`** — `fix(mapping): simplify delimited format label` และงานฟอร์ม Auto/tests เป็น **`cea873a`** — `feat(mapping): default delimited encoding to automatic`; ใช้หลักฐาน build/tests **164/164** และ browser QA ของ source ชุดเดียวกันที่ผ่านแล้ว; ยังไม่ push ระหว่างรอ backend
+- สภาพแวดล้อม: gate รอบแรกหยุดระหว่าง Docker build ก่อนเริ่ม tests ด้วย `read-only file system`; ตรวจพบ C เหลือประมาณ **0.02 GB** จึงย้ายเฉพาะ NuGet HTTP cache 796 ไฟล์ (~0.486 GB) ไปเก็บครบที่ **`D:\Temp\codex-mapping-gate-cache-20261202\nuget-http-cache`** โดยไม่ลบ source/packages/volumes; restart Docker Desktop/WSL backend ที่ค้างแล้วกู้ engine สำเร็จ และ start PostgreSQL/Kafka containers เดิมกลับมา healthy; C กลับมามีพื้นที่ประมาณ 2 GB
+- ผลรันทดสอบซ้ำ: gate รอบใหม่ใช้ clean Orders `origin/develop` ล่าสุด **`db41b71917257cbf7a07c8a410eb4ee1ecb947f1`**, build image ใหม่ ไม่ใช้ `-NoBuild`; ตั้ง `NUGET_HTTP_CACHE_PATH` เฉพาะ process ไปที่ cache บน D และเก็บ log **`D:\Temp\codex-auto-precommit-gate-20261202-retry.log`** แต่ C เต็มซ้ำเหลือ **0.02 GB** ระหว่าง build Orders API จบด้วย `failed to create temp dir` / `input/output error`; ยังไม่เริ่ม tests จึงไม่นับว่าผ่าน check หรือ external E2E
+- กำลังทำ: เก็บ Mapping 6 ไฟล์ที่ stage แล้วและ Web commits ไว้ครบ; ตรวจซ้ำว่า **4200 / 5177** ไม่มี listener และบันทึกอุปสรรคก่อนดำเนินการกับ storage
+- ติด / รอ: พื้นที่ C ไม่พอสำหรับ Docker build แม้คืนพื้นที่ประมาณ 2 GB แล้ว; พบ **`C:\Users\ous9741\AppData\Local\Docker\wsl\disk\docker_data.vhdx`** ขนาด **22.09 GB** และ D ว่างประมาณ **207 GB**; ขออนุญาตผู้ใช้ก่อนย้ายที่เก็บ Docker ไป **`D:\DockerData`** ซึ่งเกินขอบเขตการหยุดระบบ/commit เดิมและต้อง restart Docker; ยังไม่ย้าย VHD/แก้ Docker settings/commit Mapping/push source ทั้งสอง repo และไม่แตะ DB บริษัท
+- ต่อไป: เมื่อผ่านครบ ให้ commit/push Mapping ก่อน Web เพื่อให้ decoder รองรับ `auto` ก่อนหน้าเว็บใช้เป็น default แล้ว commit/push เอกสาร; คง Web/API ในสถานะหยุด
+
+### 2026-12-02 — เปิด Web/Mapping พร้อมงาน Auto Encoding ล่าสุด
+- เสร็จ: ตามคำขอผู้ใช้ เปิด Angular :4200 (PID 8500) จาก Web `7b3f773` พร้อมงาน label/Auto ที่ค้างอยู่ และ Mapping API :5177 (PID 11176, launcher PID 13232) จาก `ed971de` พร้อมงาน Auto ด้วย `dotnet run --launch-profile local` และ build ใหม่ แบบ background; PostgreSQL :5433 / Kafka :9094 เดิม healthy
+- หลักฐาน: Angular build ผ่านและเปิด watch mode; API log ยืนยัน environment **Local**; Web `/mapping/new`, Mapping `/health/live`, `/health/ready`, `/scalar/v1`, `GET /api/mapping/mapping-configs` และ `GET /api/mapping/contracts` ตอบ **HTTP 200** ทุกจุด
+- หลักฐานรุ่นที่รัน: ส่งไฟล์สมมติ cp874 ผ่าน `POST /api/mapping/inspect-file` ด้วย Delimited `.txt` / Pipe / header / `encoding:auto` ได้ **HTTP 200**, 2 headers/1 sample และอ่านตัวอักษรไทยตรง; เป็นการอ่านในหน่วยความจำ ไม่สร้าง config หรือบันทึก Source ลง DB
+- ขอบเขต: เปิด runtime/ตรวจ readiness และ Auto sample เท่านั้น ไม่แก้ source หรือรัน migration/tests/E2E เพิ่ม; เก็บงานค้างเดิมครบ ไม่แตะ DB บริษัทและไม่ commit/push
+- กำลังทำ: —; คง processes/containers ให้ผู้ใช้ใช้งานต่อ
+- ติด / รอ: — สำหรับการเปิด Web/Mapping local
+- ต่อไป: เปิด Web `http://localhost:4200/mapping/new` หรือ API `http://localhost:5177/scalar/v1`; เลือก Delimited แล้ว Encoding เริ่มที่ `อัตโนมัติ — แนะนำ`
+
+### 2026-12-02 — เพิ่ม Encoding อัตโนมัติใน Delimited แล้ว (M-50)
+- เสร็จ: ตามคำยืนยันผู้ใช้ Web `mapping-new.ts` / `.html` / `.spec.ts` มี `อัตโนมัติ — แนะนำ` (`auto`) เป็นค่าเริ่มต้นเมื่อเลือก Delimited ใหม่, ชื่อ UTF-8/Windows-874 อ่านเข้าใจง่าย, ข้อความอธิบายว่าใช้ได้เมื่อไฟล์จริงเข้ามา และข้อความกรณีอ่านตัวอย่างไม่ได้; ค่า manual/config เดิมเก็บไว้ และไม่ส่ง Auto ต่อไปยัง Excel/Fixed-width
+- เสร็จ: Mapping `DelimitedInputReader.cs`, `DelimitedInputLayoutValidator.cs`, `PreviewService.cs` รองรับ `auto` เฉพาะ Delimited; ตัดสิน Encoding จาก bytes ทั้งไฟล์ก่อน parse/เขียน Source โดยอ่าน BOM แบบเข้มงวด หรือ UTF-8 แล้ว cp874 เมื่อไม่มี BOM; BOM เสียไม่ fallback และข้อผิดพลาดโครงสร้าง/ขีดจำกัดเดิมยังทำงาน; config คง `auto` หลังอ่านตัวอย่างเพื่อเลือกใหม่แยกแต่ละไฟล์
+- หลักฐาน Web: `npm run build` ผ่าน, `npm run test:ci` **164/164 ใน 15 suites**; tests ครอบคลุม default/options/ค่า manual เดิม/การสลับ format/ส่ง `auto` ตอน inspect/คงค่า Auto หลัง sample และข้อความ error; browser QA แยก profile ที่พอร์ตทดสอบ 4301 ใช้ API จำลองทั้งหมด ตรวจที่ **1440 px** ผ่านทั้ง Auto, เลือก cp874 เอง, สลับ Excel แล้วกลับ UTF-8, กลับ Delimited แล้วเป็น Auto และ serialize layout เป็น `auto`
+- หลักฐาน Mapping: ก่อนแก้ implementation tests ใหม่ของ reader ล้ม **5 รายการ** ด้วย `UnsupportedEncoding`; หลังแก้ reader/API preview/inspect และ regression Excel/Fixed-width ที่เกี่ยวข้องผ่าน **31/31**; import tests ผ่าน **11/11** หลังแก้การผูก Source definition version ในข้อมูลทดสอบไฟล์ที่สอง (รวมผลตรวจ integration ที่เกี่ยวข้อง **42 รายการ**); unit **39/39** และ Release build ผ่าน
+- หลักฐานนำเข้า: integration test ใช้ config/version เดียวรับไฟล์ UTF-8 และ cp874 คนละไฟล์โดยไม่อัปโหลด sample, เก็บข้อความไทย/ศูนย์นำหน้าถูกต้อง, retry ไม่เกิด Source rows/Row Jobs/outbox ซ้ำ; ไฟล์ malformed ถูก Blocked ก่อนเขียน Source แถวแรก; tests ตรวจ BOM UTF-8/UTF-16/UTF-32 ทั้ง LE/BE และกรณีต้องอ่าน bytes หลัง 5 samples จึงเลือก Encoding ถูก
+- ขอบเขต: source ใหม่รอบนี้ตามรายการยืนยัน 9 ไฟล์; เก็บงาน label `Delimited` ใน `core/mapping-models.ts` และเอกสารค้างเดิมครบ; ใช้ข้อมูลสมมติทั้งหมด ไม่เพิ่ม metadata/migration และไม่แตะ contract/delivery/DB บริษัท; ไม่รัน external Orders E2E หรือ gate ก่อน commit ในงานนี้ และยังไม่ commit/push
+- Runtime: ปิด Edge/Web ที่ใช้ QA ชั่วคราวแล้ว; ตรวจว่า **4200 / 5177 / 4301** ไม่มี TCP listener จึงคง Web/Mapping ในสถานะหยุดตามคำสั่งก่อนหน้า
+- กำลังทำ: —
+- ติด / รอ: — สำหรับ Auto Encoding ในขอบเขตนี้
+- ต่อไป: เปิด Web/Mapping เมื่อต้องการใช้งาน; รายละเอียดตาม [แบบ Auto Encoding](delimited-auto-encoding-design.md)
+
+### 2026-12-02 — เริ่มเพิ่ม Encoding อัตโนมัติใน Delimited (M-50)
+- เสร็จ: ผู้ใช้ยืนยันรายการแก้ source แล้ว; ตรวจ incoming ทั้ง Web/Mapping/เอกสาร ไม่มี behind; เขียน [แบบ Auto Encoding](delimited-auto-encoding-design.md) พร้อมตัวอย่างสมมติและขอบเขตการอ่าน bytes ทั้งไฟล์ก่อนนำเข้า
+- กำลังทำ: เพิ่มตัวเลือก/ค่าเริ่มต้น `auto` เฉพาะ Delimited และให้ inspect/preview/import ใช้ decoder เดียวกัน; เพิ่ม regression tests ตามรายการ source ที่ยืนยัน
+- ติด / รอ: —
+- ต่อไป: ตรวจ reader/API/import/Web ด้วยข้อมูลสมมติและบันทึกผล; เก็บงาน label `Delimited`/เอกสารค้างเดิมครบ ไม่ commit/push
+
+### 2026-12-02 — pull อัปเดตโดยเก็บงานเดิมครบ
+- เสร็จ: ตามคำขอผู้ใช้ fetch/check incoming แล้ว pull `develop` ทั้ง 4 repo แบบ fast-forward: Mapping `3395ee1` → **`ed971de`** (2 commits), Web `2b68388` → **`7b3f773`** (4 commits), Orders ใน checkout ชื่อเดิม `prjinsurancevalidationinforms` ที่ `f471741` → **`db41b71`** (1 commit); เอกสาร **`e3e9f05`** ล่าสุดแล้ว; local/remote ตรงกันทุก repo
+- สิ่งที่รับมา: Mapping เพิ่มรายชื่อ Mapping Profiles ที่ใช้ contract (`usedBy`); Web ปรับหน้าปลายทางเป็นตารางพร้อมหน้า detail/รายชื่อ profile ที่ใช้งานและคำว่าเวอร์ชัน; รับกฎตรวจ incoming ก่อนแก้และการปรับกติกาการทำงานร่วมใน repo โค้ด
+- หลักฐานเก็บงานเดิม: สำรอง `plan.md` / `mapping-models.ts` ทั้งไฟล์และ binary patch ใน temp `codex-preserve-pull-20261202-110643`; เก็บงาน label Web ใน stash **`5b7a3a40e12712bb5d4b34a5cb14d0374ea6a7d7`** (`codex-before-pull-2026-12-02-preserve-delimited-label`) แล้วคืนด้วย `stash apply --index` สำเร็จ ไม่มี conflict; patch-id Web ก่อน/หลังตรง **`dd5ca4fc5fa1602e64fcd43765cf9e4ec6cd19f1`** และ label ยังคง `Delimited`
+- หลักฐานเอกสาร: หลัง pull และก่อนเพิ่มรายการนี้ `plan.md` มี SHA-256 ตรงสำเนาเดิม **`B044D5B9DA06B37AAD1DFCE1AF969795BB8B91C604F12A7CBC4E6806658230B4`** และ patch-id เดิม **`6666725ba40e62328567a942df1aa93f8c5b3eca`**; เก็บ stash สำรองใหม่/เดิมไว้ทั้งหมด ไม่ drop
+- ขอบเขต: รับอัปเดตจาก remote และคืนงานค้างเท่านั้น; ไม่แก้ source เพิ่ม ไม่ย้าย/เปลี่ยนชื่อ checkout Orders ไม่ build/test/migrate/commit/push; Web/API ยังคงหยุดตามคำขอเดิม
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการ pull และเก็บงานเดิม
+- ต่อไป: ใช้ source ที่ pull แล้วทำงานต่อเมื่อผู้ใช้สั่ง; งาน label `Delimited` ใน Web และงานเอกสารยังไม่ commit
+
+### 2026-12-02 — หยุดหน้าบ้านและหลังบ้าน local ตามคำขอผู้ใช้
+- เสร็จ: หยุด Angular :4200 (PID 25492), Mapping API :5177 (PID 32764) และ dotnet launcher (PID 29136) หลังตรวจ command line ว่าเป็นบริการของ workspace นี้
+- หลักฐาน: ตรวจ TCP listeners หลังหยุดแล้ว ไม่พบพอร์ต **4200 / 5177** เปิดรับการเชื่อมต่อ
+- ขอบเขต: หยุดเฉพาะ Web/Mapping processes; เก็บงานค้าง label `Delimited` ใน Web และเอกสารเดิมครบ; ไม่หยุด PostgreSQL/Kafka, ไม่แก้ source เพิ่มและไม่ commit/push; เรื่อง Encoding อัตโนมัติยังเป็นแนวทางที่หารือ ไม่ได้ implement
+- กำลังทำ: —
+- ติด / รอ: — สำหรับการหยุดระบบ
+- ต่อไป: คง Web และ Mapping API ในสถานะหยุดตามคำขอผู้ใช้
+
+### 2026-12-02 — เปลี่ยนชื่อรูปแบบไฟล์เป็น Delimited
+- เสร็จ: ตามคำยืนยันผู้ใช้ เปลี่ยน `INPUT_LAYOUT_LABEL.Delimited` ใน Web `src/app/core/mapping-models.ts` จาก `Delimited (CSV / TSV)` เป็น `Delimited`; บรรทัดอธิบายบนการ์ดยังดึง `.csv` / `.tsv` / `.txt` จาก capabilities ตาม M-48
+- หลักฐาน: diff เปลี่ยนข้อความหนึ่งบรรทัด, `git diff --check` ผ่าน, ไม่พบข้อความเดิมใน source Web; Angular dev server rebuild ผ่านและส่ง page reload ให้ client แล้ว
+- ขอบเขต: แก้ข้อความแสดงผลเท่านั้น ไม่เปลี่ยนการอ่านไฟล์/API; ไม่เพิ่มหรือรัน tests เพราะไม่มี logic เปลี่ยน; เก็บงานค้างเอกสารเดิมครบและไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: ผู้ใช้ดูชื่อ `Delimited` บน Web :4200 ได้
+
+### 2026-12-02 — เปิดหน้าบ้านและหลังบ้าน local ให้ใช้งาน
+- เสร็จ: ตามคำขอผู้ใช้ เปิด Angular :4200 จาก Web `2b68388` (PID 25492) และ Mapping API :5177 จาก `3395ee1` ด้วย `dotnet run --launch-profile local` พร้อม build (launcher PID 29136, API PID 32764) แบบ background; PostgreSQL :5433 และ Kafka :9094 เดิมพร้อมใช้งานและ healthy
+- หลักฐาน: Angular build ผ่านและเปิด watch mode; Mapping log ยืนยัน environment **Local** และ listen :5177; หลัง build ตรวจ Web `/mapping/new`, Mapping `/health/live`, `/health/ready`, `/scalar/v1`, `GET /api/mapping/mapping-configs` และ `GET /api/mapping/contracts` ได้ **HTTP 200** ทุกจุด
+- ขอบเขต: เปิด runtime และตรวจ HTTP/health เท่านั้น ไม่แก้ source/migration หรือทดสอบ delivery/E2E; ไม่แตะ DB บริษัทและไม่ commit/push; เก็บงานค้างเดิมในเอกสารครบ
+- กำลังทำ: —; คง processes/containers ให้ผู้ใช้ใช้งานต่อ
+- ติด / รอ: — สำหรับการเปิด Web/Mapping local
+- ต่อไป: ผู้ใช้เปิด Web `http://localhost:4200/mapping/new` และ Mapping API `http://localhost:5177/scalar/v1`
+
+### 2026-12-02 — ตรวจอัปเดตทั้ง workspace: ไม่มี commit ใหม่ให้ pull
+- เสร็จ: ตามคำขอผู้ใช้ fetch `origin` ทั้ง 4 repo; local `develop` ตรงกับ `origin/develop` ทุก repo (`ahead=0 / behind=0`): เอกสาร `fb31183`, Mapping `3395ee1`, Web `2b68388`, Orders ใน checkout ชื่อเดิม `prjinsurancevalidationinforms` ที่ `f471741`; repo เอกสาร `git pull --ff-only` ตอบ `Already up to date`
+- หลักฐาน: `git log HEAD..origin/develop` และ diff ระหว่าง local/remote ไม่มีรายการทั้ง 4 repo; repo โค้ดสะอาด เก็บงานค้างเดิมใน `plan.md` (สถานะหยุดระบบวันที่ 12-01) ไว้ครบโดยไม่ต้อง stash
+- ขอบเขต: ตรวจอัปเดตและบันทึกผลเท่านั้น ไม่แก้ source/build/test/migration/commit/push; ตรวจแล้ว Web :4200 และ Mapping :5177 ยังไม่มี TCP listener ตามคำขอหยุดระบบเดิม
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: คง checkout รุ่นปัจจุบันและ Web/Mapping ในสถานะหยุด; ตรวจ remote ใหม่เมื่อผู้ใช้ขอ
+
+### 2026-12-01 — หยุดหน้าบ้านและหลังบ้าน local หลัง commit/push
+- เสร็จ: ตามคำขอผู้ใช้ หยุด Angular :4200 (PID 15136), Mapping API :5177 (PID 30848) และ dotnet launcher (PID 29084) หลังตรวจ command line ว่าเป็นบริการของ workspace นี้
+- หลักฐาน: ตรวจ TCP listeners หลังหยุดแล้ว ไม่พบพอร์ต **4200 / 5177** เปิดรับการเชื่อมต่อ
+- ขอบเขต: หยุดเฉพาะ Web/Mapping processes; ไม่แก้ source หรือหยุด PostgreSQL/Kafka containers; ไม่ commit/push เอกสารเพิ่มในคำขอหยุดระบบครั้งนี้
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: คง Web และ Mapping API ในสถานะหยุดตามคำขอผู้ใช้
 
 ### 2026-12-01 — commit/push งาน dropdown, Delimited .txt และสร้าง Mapping ใหม่ (M-48–M-49)
 - เสร็จ: ตามคำสั่งผู้ใช้ commit และ push Web ขึ้น `origin/develop` แยก 2 commits: **`f7a5662`** — `feat(mapping): select file extension and encoding from dropdowns` (`mapping-new.html` / `.ts` / `.spec.ts`) และ **`2b68388`** — `fix(mapping): start a fresh profile from the current editor` (`layout/shell.ts` / `shell.spec.ts`) ตามกฎแยกไฟล์ร่วม; source ตรงกับชุดที่ Web build ผ่าน / tests **160/160** และ Edge QA ผ่านก่อน commit
@@ -1096,6 +1182,8 @@ Source catalog/การกำหนด fields และสร้าง physical
 
   - [x] **M5.3.8** สร้าง Mapping ใหม่จาก editor เดิมได้ — เสร็จเมื่อ: เปิดฟอร์ม/ชื่อใหม่ได้จาก URL เดิมและร่างที่มี query, เคารพ guard ยืนยันออกจากหน้า, ไม่ลบร่าง server, จากหน้าอื่น/modified-click/กดซ้ำทำงานถูกต้อง, build/tests/browser QA ผ่าน · เป้า 12-01 · ✅ 12-01 Web **`2b68388`** push `origin/develop` แล้ว; build / tests **160/160**, regression Router **6/6**, Edge QA ผ่านตาม §1/M-49
 
+  - [x] **M5.3.9** Encoding อัตโนมัติสำหรับ Delimited — เสร็จเมื่อ: Delimited ใหม่มี Auto เป็นค่าเริ่มต้น, config เดิมเลือก Encoding เองได้, inspect/preview/import อ่าน UTF-8/cp874/BOM ด้วยนโยบายเดียวกันทั้งไฟล์ก่อนเขียน Source และ tests/build ที่เกี่ยวข้องผ่าน · เป้า 12-02 · ✅ 12-02 Web build/tests **164/164**, Mapping unit **39/39**, reader/API/regression **31/31** และ import **11/11**, browser QA 1440 px ตาม §1; source ยังไม่ commit · [แบบ](delimited-auto-encoding-design.md) / M-50
+
 ## 4. การตัดสินใจของ mapping (`M-xx`)
 
 > เรื่องภายใน mapping ที่ Dev 2 ตัดสินเองได้ (ตารางใน schema `mapping`, วิธีอ่านไฟล์, retry / ความขนาน, โครง config mapping, หน้าเว็บ mapping) · เรื่องที่กระทบ contract / เส้นแบ่งงาน / ขอบเขต / วันส่งงาน → ไป §5 ก่อน
@@ -1488,6 +1576,13 @@ Source catalog/การกำหนด fields และสร้าง physical
 - **ตัวอย่างสมมติ:** เปิดร่าง A ที่ `/mapping/new?config=synthetic#fields` → กดสร้างใหม่ → ยกเลิกคำเตือน = คงร่าง A/URL เดิม; ยืนยัน = เปิด `/mapping/new` และ naming modal ว่าง ส่วนร่าง A ที่บันทึกแล้วคงอยู่ใน server
 - **ขอบเขต:** เปลี่ยนเฉพาะเมนู Mapping ของ Shell; ทางผ่านไม่เพิ่ม URL ลง browser history, กันกดซ้ำระหว่าง navigation และเก็บ href ตาม base path เพื่อให้ Ctrl/Cmd/Shift/Alt/middle-click ใช้ native link ได้
 - **ไม่เลือก:** reload ทั้งเว็บ, เปลี่ยน global RouteReuseStrategy หรือ reset state ของ editor ด้วยรายการ field ที่ต้องตามแก้ในอนาคต; ไม่แตะ business rules / API / contract และไม่ลบร่างอัตโนมัติ
+
+### M-50 Encoding อัตโนมัติเป็นค่าเริ่มต้นของ Delimited ใหม่
+- **ตัดสิน (2026-12-02):** ผู้ใช้ยืนยันเพิ่ม `อัตโนมัติ` (`encoding: "auto"`) เฉพาะ Delimited และใช้เป็นค่าเริ่มต้นเมื่อเลือก format ใหม่; เลือก Encoding เมื่ออ่านไฟล์ตัวอย่างหรือรับไฟล์จริงตาม [แบบ](delimited-auto-encoding-design.md)
+- **ทำไม:** ผู้ใช้ไม่ต้องทราบ Encoding ล่วงหน้าและใช้งานได้แม้ไม่อัปโหลดตัวอย่าง; extension ไม่ได้กำหนด Encoding และไฟล์ใน config เดียวกันอาจต่าง Encoding
+- **ตัวอย่างสมมติ:** config `.txt` + Pipe + header + `auto` อ่าน `R001|000180|สมมติ` ที่เขียนทั้ง UTF-8 และ cp874 ได้ข้อความเดียวกันและเก็บศูนย์นำหน้า
+- **ขอบเขต:** ตรวจ BOM ก่อน หรือ UTF-8 แบบเข้มงวดทั้งไฟล์แล้ว cp874; BOM ที่ระบุแล้วแต่ข้อมูลเสียไม่ fallback; inspect/preview/import ใช้ reader เดียวกัน, config ยังคง `auto` หลังอ่านตัวอย่าง, ค่า manual เดิมคงเดิม; ไม่เพิ่ม File Job metadata/migration ในงานนี้
+- **ไม่เลือก:** เดาจาก `.txt`, บังคับ cp874 ทุกไฟล์, แก้เฉพาะหน้า Web หรือเปลี่ยน config เป็น Encoding ของไฟล์ตัวอย่างโดยอัตโนมัติ
 
 ## 5. คำถาม / ข้อเสนอ (Dev 1 ↔ Dev 2)
 
