@@ -30,6 +30,73 @@ last_updated: 2026-12-08
 > - ต่อไป: M2.1
 > ```
 
+### 2026-12-08 — commit/push งาน font หัวข้อ และ sidebar
+- เสร็จ: ตามคำสั่งผู้ใช้ commit และ push Web `develop` ครบ 2 commits: **`3f00f61`** — `style(web): use TH Sarabun and bold headings` รุ่น **0.1.2 → 0.1.3** (patch: ปรับ font / ขนาด / หัวข้อตัวหนา) และ **`8d0deb5`** — `refactor(web): use sidebar flyout submenus` รุ่น **0.1.3 → 0.1.4** (patch: ปรับรูปแบบ sidebar / submenu); ขยับ `package.json` / `package-lock.json` และเพิ่ม `CHANGELOG.md` ในแต่ละ commit
+- ขอบเขตไฟล์: font ทั้ง 4 แบบพร้อม license ใน `public/fonts/th-sarabun/`, `src/index.html`, `src/styles.scss`, `src/app/layout/shell.ts` และ `shell.spec.ts`; รวม submenu ทั้ง 4 กลุ่ม การเอาหมายเลขออก และการเอาปุ่มสร้าง Mapping ใหม่ออกจาก sidebar โดยยังสร้างจากหน้าภาพรวมได้
+- หลักฐาน: pre-commit `scripts/check.ps1 -Fast` ผ่านครบ lint / format / production build / tests ทั้งสอง commit; tests **175/175 ใน 18 suites** ทั้งสองรอบ; initial bundle **719.98 kB**; เก็บหลักฐาน browser QA ของแต่ละงานตามรายการด้านล่าง
+- หมายเหตุการตรวจ: gate รอบแรกหยุดที่ `Worker exited unexpectedly`; รันซ้ำโดยตั้ง `VITEST_MAX_WORKERS=2` เฉพาะ process แล้วผ่านครบทั้งสอง commit โดยไม่ข้าม tests หรือ hook และไม่แก้ config ของ repo
+- กำลังทำ: บันทึกผลปิดงานในเอกสารรอบนี้
+- ติด / รอ: Q16 ให้ Dev 1 ปรับหลักเมนูใน `web.md`; ไม่ขวางการใช้งานชุดนี้
+- ต่อไป: ใช้ Web รุ่น **0.1.4**; Mapping backend ไม่มีงานค้างจึงไม่มี commit เพิ่ม
+
+### 2026-12-08 — เอาปุ่มสร้าง Mapping ใหม่ออกจาก sidebar
+- เสร็จ: ตามรายการไฟล์ที่ผู้ใช้ยืนยัน ลบปุ่ม `สร้าง Mapping ใหม่` ออกจาก Web `src/app/layout/shell.ts` พร้อม href / active state / handler / state และ import ที่ใช้เฉพาะปุ่มนี้; ลบ CSS `.nav-cta` จาก `src/styles.scss`
+- เสร็จ: เอา tests ของปุ่มที่เลิกใช้ 6 ข้อออกจาก `src/app/layout/shell.spec.ts` พร้อม fixture/helper ที่ไม่มีผู้ใช้แล้ว โดยคง test แสดง version เดิมไว้; ปรับบันทึก M-49 ให้สะท้อนคำสั่งล่าสุด
+- หลักฐาน: production `npm run build`, ESLint ของ Shell/spec, Prettier ของสามไฟล์ที่แก้ และ `git diff --check` ผ่าน; Shell test ที่เหลือผ่าน **1/1**; browser QA ผ่าน **11 checks** ยืนยัน sidebar ไม่มีปุ่มทั้งหน้าภาพรวมและ wizard, ปุ่มหน้าภาพรวมยังเปิด `/mapping/new` พร้อมฟอร์มได้ และ submenu ทั้ง 4 กลุ่มยังแสดงครบในตำแหน่งด้านข้าง ไม่พบ unhandled exception
+- หลักฐาน QA: `C:\Users\ous9741\AppData\Local\Temp\codex-remove-sidebar-create-qa-20261208-155245/results.json` และภาพ `overview.png` / `mapping-new.png`; ไม่สร้างหรือบันทึก Mapping Profile ระหว่างตรวจ
+- ขอบเขต: แก้ shared Shell/styles และ tests ตามรายการที่ยืนยัน เก็บงาน font / หัวข้อตัวหนา / submenu เดิมครบ; ยังไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: ใช้ปุ่มสร้าง Mapping ใหม่จากหน้าภาพรวม; commit เมื่อผู้ใช้สั่ง
+
+### 2026-12-08 — หัวข้อทั้งหมดของ Web ใช้ตัวหนา 700
+- เสร็จ: ตามรายการที่ผู้ใช้ยืนยัน เพิ่ม shared heading styles ใน Web `src/styles.scss` ให้ชื่อหน้า หัวข้อการ์ด / ส่วน หัวตาราง แท็บ ป้ายชื่อช่องข้อมูล / รายละเอียด หัวข้อกลุ่มเมนู และหัวข้อ dialog / tour ใช้ `font-weight: 700`; ครอบคลุมหัวข้อที่เดิมกำหนด semibold ใน component หรือ inline style ด้วย
+- หลักฐาน: production `npm run build`, Prettier check ของ `src/styles.scss` และ `git diff --check` ผ่าน; browser QA ผ่าน **20 checks** ใน **5 หน้า** ตรวจหัวข้อจริง **100 จุด** เป็น weight 700 ทั้งหมด รวม Mapping Profile ชื่อ `tests` ตามภาพผู้ใช้, ภาพรวม Mapping, สร้าง Mapping, Product และ UW; ค่าในส่วนรายละเอียด / ช่องกรอกและ body ยังแยกจากหัวข้อได้ ไม่พบ document overflow แนวนอนหรือ unhandled exception
+- หลักฐาน QA: `C:\Users\ous9741\AppData\Local\Temp\codex-bold-headings-qa-20261208-152928/results.json` และภาพ `profile-detail.png` / `mapping-new.png`; ตรวจเฉพาะหน้าจอและ styles ไม่บันทึกข้อมูลธุรกิจ
+- ขอบเขต: แก้ shared styles เพิ่มจากงาน font / submenu เดิม โดยเก็บงานเดิมครบ; ไม่เพิ่มหรือรัน unit tests สำหรับการปรับการแสดงผล; ยังไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: ผู้ใช้ใช้งานหัวข้อแบบตัวหนาบนทุกหน้า; commit เมื่อผู้ใช้สั่ง
+
+### 2026-12-08 — เอาเลขออกและเปลี่ยนเมนู Mapping เป็น submenu ด้านข้าง
+- เสร็จ: ตามรายการไฟล์ที่ผู้ใช้ยืนยัน เปลี่ยน **ตั้งค่า Mapping / ติดตามงาน Mapping** ใน Web `src/app/layout/shell.ts` ให้ใช้ popup กลางร่วมกับ Product config / Product Master เปิดได้ครั้งละกลุ่ม; เอาเลข 1–3 ออกจาก sidebar และลบ CSS `.nav-step` / `.nav-sub` ที่ไม่มีผู้ใช้แล้วจาก `src/styles.scss`
+- พฤติกรรม: คงรายการตั้งค่า 4 รายการและติดตามงาน 3 รายการ พร้อม route / active state เดิม; เลือก Mapping Profiles หรือ File Jobs แล้วยังล้างคำค้น ตัวกรอง และหน้าเดิม; รองรับเมาส์ / Enter / ลูกศร / Esc และปิดเมื่อคลิกภายนอก เลื่อน sidebar หรือ resize; Shell รับ Esc ระหว่าง popup กำลังเปิดด้วย เพื่อปิดได้ก่อน focus ย้ายเสร็จ
+- หลักฐาน: production `npm run build`, ESLint ของ `shell.ts`, Prettier check ของสองไฟล์ที่แก้ และ `git diff --check` ผ่าน; tests เดิม `npm run test:ci -- --include=src/app/layout/shell.spec.ts` ผ่าน **7/7**; browser QA ผ่าน **49 checks** ครบทั้ง 4 กลุ่ม รวม Mapping 7 routes, Product/Risk regression, filter reset, keyboard และ viewport สูง 600px โดยไม่พบ unhandled exception
+- หลักฐาน QA: ผล `results.json` และภาพ `mapping-setup.png` / `mapping-run.png` อยู่ที่ `C:\Users\ous9741\AppData\Local\Temp\codex-mapping-submenu-qa-20261208-150650/`; ใช้ค่า filter สมมติใน memory ไม่บันทึกข้อมูลธุรกิจ
+- ขอบเขต: แก้ shared shell/styles ตามคำขอ เก็บงาน font และ Product submenu เดิมครบ; ไม่เพิ่ม package หรือแก้ไฟล์ tests; ยังไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: Q16 ให้ Dev 1 ปรับข้อความหลักเมนูใน `web.md` ให้ครอบคลุมทั้ง 4 กลุ่ม
+- ต่อไป: ผู้ใช้ใช้งาน submenu จาก sidebar; commit เมื่อผู้ใช้สั่ง
+
+### 2026-12-08 — เปลี่ยน Product config / Product Master เป็น submenu ด้านข้าง
+- เสร็จ: ตามรายการไฟล์และพฤติกรรมที่ผู้ใช้ยืนยัน เปลี่ยนสองกลุ่มใน Web `src/app/layout/shell.ts` เป็น popup ด้านขวาของปุ่ม เปิดครั้งละกลุ่มด้วย PrimeNG ContextMenu; ปรับ `src/styles.scss` ให้เข้ากับสีและ TH Sarabun ปัจจุบัน และแสดง overlay นอกพื้นที่เลื่อน sidebar เพื่อไม่ให้ถูกตัด
+- พฤติกรรม: คลิกหัวข้อเดิมซ้ำ / คลิกภายนอก / กด Esc เพื่อปิด; Enter และปุ่มลูกศรเปิดเมนูได้; คืน focus เมื่อปิดจากในเมนู; ปิดเมื่อเปลี่ยนหน้า เลื่อน sidebar หรือ resize; คง router links, การไฮไลต์หน้าปัจจุบัน และการล้างคำค้น / filters / หน้าเดิมเมื่อเลือกเมนู
+- หลักฐาน: production `npm run build`, ESLint ของ `shell.ts`, Prettier check ของสองไฟล์ที่แก้ และ `git diff --check` ผ่าน; tests เดิม `npm run test:ci -- --include=src/app/layout/shell.spec.ts` ผ่าน **7/7**; สร้าง popup เฉพาะตอนเปิด เพื่อให้ Shell เริ่มทำงานได้โดยไม่ต้องเรียก browser API ของเมนูระหว่าง init
+- หลักฐาน browser QA: ผ่าน **19 checks** รวมตำแหน่งด้านข้าง / เปิดกลุ่มเดียว / mouse / keyboard / Esc / routing / active state / ล้าง filter / sidebar scroll / viewport สูง 600px; ไม่พบ unhandled exception; ผลและภาพ `product-config.png` / `product-master.png` อยู่ที่ `C:\Users\ous9741\AppData\Local\Temp\codex-sidebar-submenu-qa-20261208-143532/`
+- ขอบเขต: แก้ shared shell/styles ตามคำขอ เก็บงาน font เดิมครบ; ไม่เพิ่ม package หรือเปลี่ยน API/ข้อมูลธุรกิจ; ไม่แก้ไฟล์ tests; ยังไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: Q16 ให้ Dev 1 ปรับข้อความหลักเมนูใน `web.md` ให้ตรงกับคำสั่งผู้ใช้
+- ต่อไป: ผู้ใช้ตรวจ submenu บนหน้าจอจริง; commit เมื่อผู้ใช้สั่ง
+
+### 2026-12-08 — ขยาย TH Sarabun ให้มีขนาดที่มองเห็นใกล้หน้าเว็บเดิม
+- เสร็จ: ตามคำยืนยันผู้ใช้ เพิ่ม `size-adjust: 150%` ให้ TH SarabunPSK ทั้ง 4 แบบใน Web `src/styles.scss`; ขยายรูปตัวอักษรและระยะตัวอักษรทั้งเว็บ รวมขนาดที่กำหนดใน component / inline style โดยไม่ต้องเปลี่ยนไฟล์ของแต่ละเมนู; ข้อความหลัก CSS 14px แสดงเทียบ font เดิมขนาด 21px
+- หลักฐาน: `npm run build`, Prettier check ของ `src/styles.scss` และ `git diff --check` ผ่าน; browser QA ผ่าน `/mapping/new`, `/mapping`, `/files`, `/config/products`; วัดความกว้างข้อความเทียบ font เดียวกันที่ไม่ขยาย ได้อัตราส่วน **1.5** ครบตัวปกติ / หนา / เอียง / หนาเอียง และไม่พบ document overflow ในแนวนอนที่ viewport 1440px
+- หลักฐาน QA: `C:\Users\ous9741\AppData\Local\Temp\codex-sarabun-size-qa-20261208-141635/results.json` และภาพ `mapping-new.png`; ตรวจภาพฟอร์ม dialog / tour แล้ว ข้อความแสดงได้ครบในภาพที่ตรวจ
+- ขอบเขต: แก้เฉพาะ styles เพิ่มจากงานเปลี่ยน font เดิม; ไม่เพิ่มหรือรัน unit tests สำหรับการปรับการแสดงผล; ยังไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: ผู้ใช้ตรวจขนาดบนจอจริง; commit เมื่อผู้ใช้สั่ง
+
+### 2026-12-08 — เปลี่ยน font ของ Web ทั้งหมดเป็น TH SarabunPSK
+- เสร็จ: ตามรายการไฟล์ที่ผู้ใช้ยืนยัน เปลี่ยน font กลางใน Web `src/styles.scss` ให้ทุกเมนูใช้ TH SarabunPSK รวมฟอร์ม ปุ่ม dialog ข้อความที่เดิมใช้ monospace และ tour; เอา Google Fonts เดิมออกจาก `src/index.html`
+- เสร็จ: เพิ่ม `public/fonts/th-sarabun/` พร้อม font ปกติ / หนา / เอียง / หนาเอียง และ `LICENSE.txt` ที่คัด copyright/license จาก metadata ใน font; ตรวจ SHA-256 สำเนาตรงกับต้นฉบับทุกไฟล์; แนบ assets ครบใน production build
+- หลักฐาน: `npm run build`, Prettier check เฉพาะสองไฟล์ที่แก้ และ `git diff --check` ผ่าน; browser QA ผ่าน `/mapping/new`, `/mapping`, `/files`, `/config/products` โดย computed font ของข้อความเป็น TH SarabunPSK รวม `.mono` / tour และโหลด font ได้ครบ 4 แบบ; ไม่พบ Google Fonts requests
+- หลักฐาน QA: `C:\Users\ous9741\AppData\Local\Temp\codex-sarabun-qa-20261208-140217/results.json` และภาพ `mapping-new.png`; เป็นการตรวจหน้าจอและ font ไม่บันทึกข้อมูลธุรกิจ
+- ขอบเขต: แก้ shared styles / index / font assets ตามคำขอทั้ง Web; ไม่เพิ่ม package หรือเปลี่ยน API; ไม่เพิ่มหรือรัน unit tests เนื่องจากเปลี่ยนการแสดงผลเท่านั้น; ยังไม่ commit/push
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: ผู้ใช้ตรวจหน้าจอ; commit เมื่อผู้ใช้สั่ง
+
 ### 2026-12-08 — คืนตัวเลือกเริ่มตั้งเงื่อนไขส่งรายการในขั้นที่ 2
 - เสร็จ: ตามคำยืนยันผู้ใช้ เอา `[showModes]="false"` ออกจาก Web `src/app/features/mapping/destination-tree.html` เพื่อให้หน้าต่างเงื่อนไขของรายการแสดงตัวเลือก “ส่งรายการนี้เสมอ / ส่งเมื่อตรงเงื่อนไข”; หน้าปัจจุบันไม่มี checkbox ภายนอกที่ใช้เปิดเงื่อนไขแล้ว
 - เสร็จ: commit Web **`498694d`** — `fix(mapping): restore item condition mode selector`; version **`0.1.1` → `0.1.2`** (patch: คืนตัวเลือกเริ่มตั้งเงื่อนไข); ปรับ `package.json` / `package-lock.json` และเพิ่ม `CHANGELOG.md` ของรุ่นนี้; deploy ไม่ต้องตั้งค่าเพิ่ม
@@ -1592,6 +1659,7 @@ Source catalog/การกำหนด fields และสร้าง physical
 - **ไม่เลือก:** เพิ่ม `.txt` เฉพาะหน้า Web แล้ว server ยังปฏิเสธ หรือบังคับเปลี่ยน Encoding ที่ config เก่าใช้อยู่; ไม่เปลี่ยน business fields / contract / delivery
 
 ### M-49 ปุ่มสร้าง Mapping ใหม่เริ่ม editor ใหม่ได้แม้อยู่หน้าเดิม
+- **ปรับ (2026-12-08):** ผู้ใช้ยืนยันเอาปุ่ม `สร้าง Mapping ใหม่` ออกจาก sidebar และใช้ปุ่มบนหน้าภาพรวมแทน; ถอด handler ของ Shell และ tests ที่ใช้เฉพาะปุ่ม sidebar แล้ว รายละเอียดด้านล่างเป็นพฤติกรรมก่อนปรับ
 - **ตัดสิน (2026-12-01):** ตามคำขอและคำยืนยันผู้ใช้ ปุ่ม `สร้าง Mapping ใหม่` ต้องเปิดฟอร์มว่างพร้อมตั้งชื่อใหม่จากหน้าใดก็ได้; ถ้าอยู่ `/mapping/new` ให้ผ่าน leave guard เดิมก่อนออกไป `/mapping` แบบ `skipLocationChange` แล้วเปิด `/mapping/new` เพื่อสร้าง component ใหม่; ยกเลิก guard แล้วหยุดทันที คงร่างเดิม
 - **ทำไม:** Router ข้าม URL เดิมด้วย `NavigationSkipped` และยัง reuse component เมื่อเปลี่ยนเฉพาะ query; state ที่เริ่มใน constructor จึงไม่ถูก reset; การออกผ่าน guard แล้วเปิดใหม่ใช้กลไกเดิมโดยไม่ต้องล้าง state ของ editor ทุก field เอง
 - **ตัวอย่างสมมติ:** เปิดร่าง A ที่ `/mapping/new?config=synthetic#fields` → กดสร้างใหม่ → ยกเลิกคำเตือน = คงร่าง A/URL เดิม; ยืนยัน = เปิด `/mapping/new` และ naming modal ว่าง ส่วนร่าง A ที่บันทึกแล้วคงอยู่ใน server
@@ -1606,6 +1674,9 @@ Source catalog/การกำหนด fields และสร้าง physical
 - **ไม่เลือก:** เดาจาก `.txt`, บังคับ cp874 ทุกไฟล์, แก้เฉพาะหน้า Web หรือเปลี่ยน config เป็น Encoding ของไฟล์ตัวอย่างโดยอัตโนมัติ
 
 ## 5. คำถาม / ข้อเสนอ (Dev 1 ↔ Dev 2)
+
+- [ ] **Q16** (Dev 2, 12-08) ผู้ใช้ยืนยันเปลี่ยน **Product config / Product Master** เป็น submenu แบบ popup ด้านข้างตามภาพ และทำใน Web แล้ว (ยังไม่ commit); ขอ Dev 1 ปรับ [web.md](web.md) §2 ซึ่งยังระบุให้เมนูหลายหน้าใช้หัวข้อพับ / กางและเปิดไว้เป็นค่าเริ่มต้น ให้สะท้อนพฤติกรรมใหม่ของสองกลุ่มนี้; ไม่มีการเปลี่ยน route หรือเส้นแบ่งเมนู
+  - Dev 2 (12-08): ผู้ใช้ยืนยันเพิ่ม **ตั้งค่า Mapping / ติดตามงาน Mapping** ให้ใช้ submenu ด้านข้างแบบเดียวกัน และเอาเลข 1–3 ออกจาก sidebar แล้ว; ขอให้ปรับหลักเมนูในเอกสารให้ครอบคลุมทั้ง 4 กลุ่ม
 
 - [ ] **Q11** (Dev 2, 11-23) ผู้ใช้ยืนยันถอดช่อง “ชนิด” จาก Source fields ใน wizard ตาม M-40 เพราะ raw DB columns เป็น `text NULL`; ขอ Dev 1 ปรับ D-84 ที่ยังระบุช่องชนิดและเสนอ convert จาก hint ให้ตรงพฤติกรรมล่าสุด: ข้อมูลต้นทางเป็นข้อความ, config ใหม่ไม่มี hint และกำหนด convert ในขั้นที่ 4 แทน; API/config เก่ายังรองรับ metadata เดิม
 
