@@ -153,6 +153,12 @@ last_updated: 2026-11-26
 - **ชนิด = hint** ไม่ตรวจค่า · ใช้เสนอ `convert` ตอนจับคู่อัตโนมัติ
 - `POST /api/mapping/inspect-file` (multipart `file` + `inputLayout`) คืน `headers` + `samples` ≤ 5 · `IInputReader.InspectAsync` ทั้ง 3 reader
 
+### D-91 ไฟล์ของ Mapping อยู่บน share ทั้งหมด · สำเนาอยู่ใน folder ของ partner (ผู้ใช้ 2026-12-04)
+- mount share ครั้งเดียวที่ `Paths:InputRoot` (ค่าเริ่มต้น `/data/files`) · ตัด `Paths:SnapshotRoot` / `Paths:ArchiveRoot`
+- สำเนาและไฟล์เก็บถาวรอยู่ใน `<partner>/Snapshot` / `<partner>/Archive` เป็นไฟล์ชั้นเดียว `<รหัสงาน>_<hash>.bin`
+- รับเฉพาะไฟล์ใน folder ของ partner ตรง ๆ · แอปไม่สร้าง folder บน share (สิทธิ์ folder ของบริษัทให้ทีละ folder ไม่สืบทอด)
+- แทนวิธีเก็บไฟล์ใน D-77 · อยู่ใน Mapping 0.2.0
+
 ## 6. คำถามที่ต้องตกลงตอน kickoff (2026-11-16)
 
 ยังไม่มีคำตอบ — ตกลงแล้ว Dev 1 จะลงเป็น `D-xx` ที่ไฟล์นี้ · ข้อที่เป็นเรื่องภายใน mapping Dev 2 บันทึกเป็น `M-xx` ใน `plan.md`
