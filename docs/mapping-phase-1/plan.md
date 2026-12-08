@@ -1,7 +1,7 @@
 ---
 title: mapping phase 1 — แผนและความคืบหน้า (ไฟล์กลาง Dev 1 + Dev 2)
 status: draft
-last_updated: 2026-12-02
+last_updated: 2026-12-08
 ---
 
 # mapping phase 1 — แผนและความคืบหน้า
@@ -29,6 +29,15 @@ last_updated: 2026-12-02
 > - ติด / รอ: — (หรือ ติดอะไร รอใคร)
 > - ต่อไป: M2.1
 > ```
+
+### 2026-12-08 — คืนตัวเลือกเริ่มตั้งเงื่อนไขส่งรายการในขั้นที่ 2
+- เสร็จ: ตามคำยืนยันผู้ใช้ เอา `[showModes]="false"` ออกจาก Web `src/app/features/mapping/destination-tree.html` เพื่อให้หน้าต่างเงื่อนไขของรายการแสดงตัวเลือก “ส่งรายการนี้เสมอ / ส่งเมื่อตรงเงื่อนไข”; หน้าปัจจุบันไม่มี checkbox ภายนอกที่ใช้เปิดเงื่อนไขแล้ว
+- เสร็จ: commit Web **`498694d`** — `fix(mapping): restore item condition mode selector`; version **`0.1.1` → `0.1.2`** (patch: คืนตัวเลือกเริ่มตั้งเงื่อนไข); ปรับ `package.json` / `package-lock.json` และเพิ่ม `CHANGELOG.md` ของรุ่นนี้; deploy ไม่ต้องตั้งค่าเพิ่ม
+- หลักฐาน: pre-commit `scripts/check.ps1 -Fast` ผ่านครบ lint / format / build / tests **181/181** ใน **18 files** และ `git diff --check` ผ่าน; ตรวจและปรับเฉพาะ CRLF → LF ใน working tree ให้ตรงกับ Git เพื่อผ่าน format check โดยยืนยัน diff เนื้อหาก่อน/หลังตรงกัน ไม่เพิ่มการแก้ source อื่นใน commit; ยังไม่ได้ตรวจการคลิกตั้งเงื่อนไขใน browser หลังแก้
+- ขอบเขต: แก้การแสดงตัวเลือกในหน้าต่างพร้อม version/changelog; ไม่เปลี่ยน API/contract หรือเพิ่ม tests สำหรับการคืนตัวเลือกเดิม; commit ตามคำสั่งผู้ใช้ ยังไม่ push
+- กำลังทำ: —
+- ติด / รอ: —
+- ต่อไป: ผู้ใช้ตรวจตัวเลือกในหน้าต่างเงื่อนไขรายการ; push เมื่อผู้ใช้สั่ง
 
 ### 2026-12-02 — ย้ายที่เก็บ Docker และ commit/push Auto Encoding สำเร็จ
 - เสร็จ: ผู้ใช้อนุญาตย้ายข้อมูล Docker ไป `D:\DockerData` โดยรักษาข้อมูลเดิม; fetch/status ของเอกสาร/Mapping/Web และ Orders แล้ว ไม่มี behind; Orders ล่าสุดยังเป็น clean **`db41b71917257cbf7a07c8a410eb4ee1ecb947f1`**
