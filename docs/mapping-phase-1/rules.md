@@ -1,7 +1,7 @@
 ---
 title: กฎและการตัดสินใจที่ mapping ต้องทำตาม
 status: review
-last_updated: 2026-11-26
+last_updated: 2026-12-17
 ---
 
 # กฎและการตัดสินใจที่ mapping ต้องทำตาม
@@ -18,8 +18,8 @@ last_updated: 2026-11-26
 | สิ่งที่เปลี่ยนตาม | ใครทำ | ตัวอย่าง MTLS |
 |---|---|---|
 | **partner** | **mapping** | แปลงวันที่, `-` → null, column ผู้รับประโยชน์ 1/2 → array, ค่าคงที่ `MTLSPA` / `MTL2` / agent `74000490` / sale channel `FILE`, `P` / `C` → `NEW` / `CANCELLED`, ความสัมพันธ์ `PRIMARY`, ผู้รับประโยชน์ว่าง → "ทายาทตามกฎหมาย" |
-| **product** | Informs (stage product) | เบี้ย ทุน เพดาน ช่วงอายุ commission รหัสแผน AS400 — อ่านจาก config |
-| **ข้อมูลตัวลูกค้า / MCIS** | Client API (Informs เรียก) | แยกชื่อ / คำนำหน้า / ที่อยู่, หารหัสพื้นที่, เลขบัตร, อาชีพ, blacklist / AML, ความสัมพันธ์ผู้รับประโยชน์ |
+| **product** | Orders (stage product) | เบี้ย ทุน เพดาน ช่วงอายุ commission รหัสแผน AS400 — อ่านจาก config |
+| **ข้อมูลตัวลูกค้า / MCIS** | Client API (Orders เรียก) | แยกชื่อ / คำนำหน้า / ที่อยู่, หารหัสพื้นที่, เลขบัตร, อาชีพ, blacklist / AML, ความสัมพันธ์ผู้รับประโยชน์ |
 | **ค่าที่ผิด** | UW | แก้ที่ original แล้วตรวจใหม่ |
 
 - **ทำไม:** partner ใหม่ = เพิ่ม mapping config อย่างเดียว ไม่แตะการตรวจ · product เปลี่ยน = แก้ config ไม่แตะ mapping ของทุก partner
@@ -33,46 +33,46 @@ last_updated: 2026-11-26
 | BR-040 | ใบเก็บชื่อ / ที่อยู่เป็น**ข้อความตามที่ partner ส่ง** — Client API แยกเอง | ทุก partner | ✅ | การแยกต้องใช้ master และต้องให้คนแก้ได้ |
 | BR-041 | ข้อความจาก partner (อาชีพ คำนำหน้า ความสัมพันธ์) แปลงเป็น master ผ่าน alias **ที่ Client API** ไม่ใช้กฎเดาจากรูปแบบ | ทุก partner | 🔶 | กฎเดาของ legacy ผิด: MTLS ใช้ "ยาวไม่เกิน 4 ตัว = รหัส" ซึ่งผิดกับคำว่า `ทหาร` |
 
-## 2. การส่งเข้า Informs
+## 2. การส่งเข้า Orders
 
 ### D-02 Insurance Validation เป็นเจ้าของใบคำขอ (original) แต่ผู้เดียว
-- **ตัดสิน:** มีแค่ service Informs ที่เขียนตารางใบคำขอ — mapping ส่งผ่าน API · Informs ประกาศ contract (JSON Schema) แล้ว mapping map จาก source → path ใน contract
+- **ตัดสิน:** มีแค่ service Orders ที่เขียนตารางใบคำขอ — mapping ส่งผ่าน API · Orders ประกาศ contract (JSON Schema) แล้ว mapping map จาก source → path ใน contract
 - **ทำไม:** legacy ให้ mapping เขียนตารางปลายทางเอง ทำให้ mapping ผูกกับ schema ของทุก domain · ใบมี 2 ฝ่ายเขียน (mapping + UW) ต้องมีที่เดียวคุม
-- **ห้าม:** เขียนตารางของ Informs ตรง (`non_motor.*`)
+- **ห้าม:** เขียนตารางของ Orders ตรง (`non_motor.*`)
 
 ### D-03 mapping ส่งทีละใบผ่าน HTTP แบบบันทึกอย่างเดียว
-- **ตัดสิน:** `POST /api/pa/informs` 1 request = 1 ใบ · mapping **รอผลการบันทึก** แต่**ไม่รอผลตรวจ** (ตรวจแบบ async) · **mapping คุมความขนานเอง** — Informs ตอบ `429` ถ้าเกิน · ส่ง `sourceRowNo` มาด้วย
+- **ตัดสิน:** `POST /api/pa/orders` 1 request = 1 ใบ · mapping **รอผลการบันทึก** แต่**ไม่รอผลตรวจ** (ตรวจแบบ async) · **mapping คุมความขนานเอง** — Orders ตอบ `429` ถ้าเกิน · ส่ง `sourceRowNo` มาด้วย
 - **ทำไม:** mapping ต้องรู้ทันทีว่าแถวไหนรับ / ไม่รับ เพื่อเขียน delivery log · 1 ใบต่อ request retry ง่าย
 - **ไม่เลือก:** batch หลายใบต่อ request · ส่งผ่าน Kafka ตั้งแต่ mapping (ต้องมี topic ตอบผล reject กลับ debug ยากช่วง UAT — เปลี่ยนภายหลังได้)
 
 ### D-04 API reject ได้แค่ผิด contract กับใบซ้ำ
-- **ตัดสิน:** `400` = ผิดโครงสร้าง / ชนิดข้อมูล · `409` = ใบซ้ำที่ผ่านแล้ว · **ข้อมูลผิดทางธุรกิจ Informs รับเข้า** แล้วไปเป็น validation message
+- **ตัดสิน:** `400` = ผิดโครงสร้าง / ชนิดข้อมูล · `409` = ใบซ้ำที่ผ่านแล้ว · **ข้อมูลผิดทางธุรกิจ Orders รับเข้า** แล้วไปเป็น validation message
 - **ผลต่อ mapping:** ค่าที่แปลงชนิดไม่ได้ (เช่น วันที่ `-293`) **ส่งเป็น `null` + ค่าดิบใน `extras.unparsed`** แทนการทิ้งแถว — ใบที่ไม่เข้าระบบ UW มองไม่เห็นและแก้ไม่ได้
-- **ห้าม:** mapping ตัดแถวทิ้งเพราะ "ข้อมูลธุรกิจไม่ครบ" — ความครบถ้วนตรวจที่ Informs
+- **ห้าม:** mapping ตัดแถวทิ้งเพราะ "ข้อมูลธุรกิจไม่ครบ" — ความครบถ้วนตรวจที่ Orders
 
 ### D-05 / D-46 ใบซ้ำ: ยังไม่ผ่าน → แทนที่, ผ่านแล้ว → reject
 - **ตัดสิน:** `sourceReference` เดิมของ partner เดิม: ใบเดิม `RECEIVED` / `EXCEPTION` / `TECHNICAL_HOLD` → แทนที่ด้วยข้อมูลใหม่แล้วตรวจใหม่ (`200` + `replaced: true`) · ใบเดิม `PASSED` / `CANCELLED` → `409` · **ส่งซ้ำด้วย idempotency key เดิม → ผลเดิม** (`200` + `replayed: true`)
 - **ทำไม:** ทางแก้ใบที่ข้อมูลผิดคือ**ให้ partner ส่งรายการนั้นมาใหม่**
 
 ### D-44 idempotency key
-- **ตัดสิน:** key = `(fileJobId, sourceRowId, outputKey)` · Informs จำ**ทุก key ที่เคยรับ** (ไม่ใช่แค่ล่าสุด)
+- **ตัดสิน:** key = `(fileJobId, sourceRowId, outputKey)` · Orders จำ**ทุก key ที่เคยรับ** (ไม่ใช่แค่ล่าสุด)
 - **ทำไม (ตัวอย่าง):** ไฟล์ 1024 ส่ง POL001 เบี้ยผิด → ไฟล์ 1030 ส่งฉบับแก้ (แทนที่) → retry ค้างของไฟล์ 1024 มาถึงทีหลัง → ต้องได้ `200 replayed` ไม่ใช่แทนที่กลับด้วยข้อมูลเก่า
 - **ผลต่อ mapping:** retry ของแถวเดิมต้องใช้ key เดิมเสมอ · key ต้องคงที่ข้ามการรันใหม่
 
 ### D-07 หลักฐาน as-received อยู่ที่ mapping
-- ใบใน Informs ชี้กลับหลักฐานด้วย `fileJobId` / `sourceRowId` · **Source Table ของ mapping = หลักฐานว่า partner ส่งอะไรมา** (Informs ไม่เก็บสำเนา) — ห้ามลบ / แก้แถวใน Source Table
-- Informs ไม่เก็บว่าค่าใดมาจาก partner หรือ mapping เติม — ดูได้จาก Source Table + mapping config version (D-06)
+- ใบใน Orders ชี้กลับหลักฐานด้วย `fileJobId` / `sourceRowId` · **Source Table ของ mapping = หลักฐานว่า partner ส่งอะไรมา** (Orders ไม่เก็บสำเนา) — ห้ามลบ / แก้แถวใน Source Table
+- Orders ไม่เก็บว่าค่าใดมาจาก partner หรือ mapping เติม — ดูได้จาก Source Table + mapping config version (D-06)
 
-### D-23 `sourceRowNo` ต้องเป็นลำดับในไฟล์ (Informs ใช้นับเพดานกรมธรรม์)
-- **ตัดสิน:** Informs นับใบของคนเดียวกันเพื่อตรวจเพดานกรมธรรม์ต่อคน โดยเรียงตาม **(เวลารับไฟล์ครั้งแรก, `sourceRowNo`)** ไม่ใช่ตามลำดับที่ API ได้รับ
+### D-23 `sourceRowNo` ต้องเป็นลำดับในไฟล์ (Orders ใช้นับเพดานกรมธรรม์)
+- **ตัดสิน:** Orders นับใบของคนเดียวกันเพื่อตรวจเพดานกรมธรรม์ต่อคน โดยเรียงตาม **(เวลารับไฟล์ครั้งแรก, `sourceRowNo`)** ไม่ใช่ตามลำดับที่ API ได้รับ
 - **ทำไม:** mapping ส่งขนาน ลำดับที่ API ได้รับจึงไม่ตรงกับไฟล์ — ต้องได้ผลเดียวกันทุกครั้งและตรงกับ legacy
 - **ผลต่อ mapping:** `sourceRowNo` ต้อง**คงที่และสะท้อนลำดับแถวในไฟล์** (ส่งซ้ำ / retry ใช้เลขเดิม) — จะใช้ลำดับแถวที่อ่าน หรือ `nSeq` ในไฟล์ = คำถามข้อ 6 ใน §6
 
-### D-80 mapping ส่ง `fileReceivedAt` — เวลารับไฟล์ที่ Informs ใช้เรียงใบ (ตอบ Q4, 2026-11-16)
-- **ตัดสิน:** contract `pa-inform/1` เพิ่ม `fileReceivedAt` (optional, date-time มี offset) ระดับเดียวกับ `fileName` = เวลาที่ Mapping รับไฟล์และสร้าง File Job ครั้งแรก (`FileJob.CreatedAt` — M-09 / M-23) · Informs เรียงใบด้วย `(fileReceivedAt, sourceRowNo)` ไม่ส่ง → ใช้เวลาที่ Informs รับใบแทน
-- **ผลต่อ mapping:** ทุกแถวของไฟล์เดียวกันส่งค่า**เดียวกัน** · resume / retry / ส่งซ้ำใช้ค่าเดิม · ส่งทุกแถวที่มาจากไฟล์ · ดู [contract-pa-inform.md](contract-pa-inform.md) §3
-- **ทำไม:** เลขแถวเริ่มนับใหม่ทุกไฟล์ — Informs ต้องรู้ว่าไฟล์ไหนมาก่อน (ไฟล์ 9 ต.ค. แถว 500 มาก่อนไฟล์ 10 ต.ค. แถว 3) · เวลาที่ Informs รับแต่ละใบใช้ไม่ได้เพราะ mapping ส่งขนาน
-- **ฝั่ง Informs (ไม่ใช่งาน mapping):** phase 1 นับเฉพาะใบก่อนหน้าที่เข้าระบบแล้ว ไม่ตรวจซ้ำเมื่อใบมาไม่ตามลำดับ · นับจากตารางของ Informs ชั่วคราว ของจริงต้องเช็คกรมธรรม์จาก AS400 (ยังไม่ตกลงวิธี)
+### D-80 mapping ส่ง `fileReceivedAt` — เวลารับไฟล์ที่ Orders ใช้เรียงใบ (ตอบ Q4, 2026-11-16)
+- **ตัดสิน:** contract `pa-order/1` เพิ่ม `fileReceivedAt` (optional, date-time มี offset) ระดับเดียวกับ `fileName` = เวลาที่ Mapping รับไฟล์และสร้าง File Job ครั้งแรก (`FileJob.CreatedAt` — M-09 / M-23) · Orders เรียงใบด้วย `(fileReceivedAt, sourceRowNo)` ไม่ส่ง → ใช้เวลาที่ Orders รับใบแทน
+- **ผลต่อ mapping:** ทุกแถวของไฟล์เดียวกันส่งค่า**เดียวกัน** · resume / retry / ส่งซ้ำใช้ค่าเดิม · ส่งทุกแถวที่มาจากไฟล์ · ดู [contract-pa-order.md](contract-pa-order.md) §3
+- **ทำไม:** เลขแถวเริ่มนับใหม่ทุกไฟล์ — Orders ต้องรู้ว่าไฟล์ไหนมาก่อน (ไฟล์ 9 ต.ค. แถว 500 มาก่อนไฟล์ 10 ต.ค. แถว 3) · เวลาที่ Orders รับแต่ละใบใช้ไม่ได้เพราะ mapping ส่งขนาน
+- **ฝั่ง Orders (ไม่ใช่งาน mapping):** phase 1 นับเฉพาะใบก่อนหน้าที่เข้าระบบแล้ว ไม่ตรวจซ้ำเมื่อใบมาไม่ตามลำดับ · นับจากตารางของ Orders ชั่วคราว ของจริงต้องเช็คกรมธรรม์จาก AS400 (ยังไม่ตกลงวิธี)
 
 ### D-36 ยอดแถวที่ส่งไม่สำเร็จดูที่ mapping
 - **ตัดสิน:** หน้า UW มีสรุปต่อไฟล์ (นับต่อ `fileJobId` แยกตามสถานะของใบ — นับเฉพาะใบที่รับเข้าแล้ว) · **ยอดแถวทั้งไฟล์ / แถวที่ส่งไม่สำเร็จ (`409` / `400`) อยู่ที่ delivery log ของ mapping** · mapping ส่ง `fileName` มาด้วยเพื่อแสดงชื่อไฟล์
@@ -88,7 +88,7 @@ last_updated: 2026-11-26
 | BR-001 | ไฟล์เดิมห้ามรับซ้ำ — ใช้ content hash | ทุก partner แบบไฟล์ | 🔶 | กันใบคำขอซ้ำทั้งชุด · legacy เช็คด้วยชื่อไฟล์ |
 | BR-002 | ใบซ้ำ (partner + `sourceReference`) ยังไม่ผ่าน → แทนที่ (ข้อมูล partner ทับที่ UW แก้) · ผ่าน / ยกเลิกแล้ว → reject (= D-05) | ทุก partner | ✅ | เลขอ้างอิงระบุใบได้ 1 ใบ |
 | BR-003 | กันซ้ำด้วยเลขอ้างอิงใบคำขอ **ไม่ใช่เลขบัตร** | ทุก partner | ✅ | 1 คนมีหลายใบได้ — ไฟล์ตัวอย่าง MTLS มี 756 คนที่มี 2 ใบในไฟล์เดียว |
-| BR-010 | แถวยกเลิก (`C`) ส่งเป็นใบ `CANCELLED` — Informs เก็บไว้ ไม่ตรวจ ไม่เข้าคิว UW | MTLS (อาจเป็นกลาง?) | ✅ | ฝ่ายขายออกหมายเลข PA ที่หน้าร้านแล้วลูกค้ายกเลิก ต้องมี record ว่าเลขนี้ถูกยกเลิก · แถว `C` ข้อมูลไม่ครบ (ชื่อ "ยกเลิก", วันที่ `-293`, เงิน 0) |
+| BR-010 | แถวยกเลิก (`C`) ส่งเป็นใบ `CANCELLED` — Orders เก็บไว้ ไม่ตรวจ ไม่เข้าคิว UW | MTLS (อาจเป็นกลาง?) | ✅ | ฝ่ายขายออกหมายเลข PA ที่หน้าร้านแล้วลูกค้ายกเลิก ต้องมี record ว่าเลขนี้ถูกยกเลิก · แถว `C` ข้อมูลไม่ครบ (ชื่อ "ยกเลิก", วันที่ `-293`, เงิน 0) |
 | BR-011 | แถว `C` ที่หมายเลข PA เคยรับเป็นงานใหม่แล้ว → reject | MTLS | 🔶 | เป็นการยกเลิกภายหลัง (นอก phase 1) · ❓ MTLS ยกเลิกภายหลังผ่านช่องทางไหน |
 | BR-035 | ชื่อผู้รับประโยชน์ว่าง → **mapping เติม "ทายาทตามกฎหมาย" 100%** | **MTLS เท่านั้น** | ✅ | กฎใหม่ (legacy ปล่อยชื่อว่างแต่ insert ผู้รับประโยชน์คนที่ 1 เสมอ) · ค่า default ของ partner เป็นงาน mapping |
 | BR-021 | ค่าคงที่ของ MTLS: product `MTLSPA`, package `MTL2`, agent `74000490` | MTLS | 📜 | legacy hard code ในโปรแกรม MTLS · ตัวเลขเบี้ย / ทุนไม่ใช่งาน mapping |
@@ -110,12 +110,12 @@ last_updated: 2026-11-26
 ### D-70 UAT 2026-12-15 · mapping อยู่ในขอบเขต
 > **⚠️ แก้โดย D-81 (2026-11-19):** go / no-go **11-30** · เริ่ม UAT **2026-12-01**
 
-- ขอบเขตขั้นต่ำ: อ่านไฟล์ MTLS · config mapping ของ MTLS → JSON `pa-inform/1` · ส่งเข้า `POST /api/pa/informs` + delivery log + retry
+- ขอบเขตขั้นต่ำ: อ่านไฟล์ MTLS · config mapping ของ MTLS → JSON `pa-order/1` · ส่งเข้า `POST /api/pa/orders` + delivery log + retry
 - ไม่ทำ: partner อื่น · แผน modernization แบบ Windows Service
 - **ห้าม:** ใช้ข้อมูลส่วนบุคคลจริงในไฟล์ทดสอบ · รับงานแทรกหลัง 2026-12-04 ที่ไม่บล็อก UAT โดยไม่คุยกับ PM
 - **เปลี่ยนภายหลัง:** deploy บน **Kubernetes** แทน IIS · หน้าเว็บ mapping ทำก่อน UAT (D-78)
 
-### D-77 service Mapping เป็น repo ที่ 4 โครงเดียวกับ Products / Informs
+### D-77 service Mapping เป็น repo ที่ 4 โครงเดียวกับ Products / Orders
 - repo `prjInsuranceValidationMapping` — namespace `InsuranceValidation.Mapping.*` · port 5177 · schema `mapping` · container `InsuranceValidation.Mapping[.Migrate]`
 - **โครง project ต้องเหมือน 3 repo** (`src/Mapping/Mapping.{Domain,Application,Infrastructure,Api}` · `tests/Mapping.{UnitTests,IntegrationTests}` · `scripts/check|up|migrate.ps1`) — Dev 1 ทำแค่โครง **โค้ดข้างใน Dev 2 ทำ** · ความเหมือนกันคุมด้วยกฎใน `AGENTS.md` ของ repo
 - ไฟล์ partner: mount share หลักครั้งเดียว (`Paths:InputRoot`) · `InputPath` ของ config = path ย่อย · วน scan เป็นหลัก (ร่าง)
@@ -128,22 +128,22 @@ last_updated: 2026-11-26
 
 ### D-81 พร้อม UAT 2026-11-30 · เริ่ม UAT 2026-12-01 · Kubernetes หลัก สำรองด้วย docker บน server
 - **ตัดสิน (ผู้ใช้ 2026-11-19):** go / no-go จันทร์ **2026-11-30** · เริ่ม UAT อังคาร **2026-12-01** (แทน 12-14 / 12-15 ของ D-70)
-- **ต้องอยู่ใน UAT วันแรก:** mapping อ่านไฟล์ MTLS → ส่งเข้า Informs + delivery log + retry · **หน้าเว็บ mapping ครบตามแบบ — ไม่ย่อ** (ผู้ใช้ 2026-11-19: Configs · Config editor ต่อ format + Program editor · Jobs ตาม `multi-format-api-web-design.md` §4) · ทุน / plan code `MTL2`
+- **ต้องอยู่ใน UAT วันแรก:** mapping อ่านไฟล์ MTLS → ส่งเข้า Orders + delivery log + retry · **หน้าเว็บ mapping ครบตามแบบ — ไม่ย่อ** (ผู้ใช้ 2026-11-19: Configs · Config editor ต่อ format + Program editor · Jobs ตาม `multi-format-api-web-design.md` §4) · ทุน / plan code `MTL2`
 - **ไปทำระหว่าง UAT:** partner อื่นนอก MTLS (Q9) · login / ยืนยันตัวตน (ใช้ผู้ใช้คงที่ตาม `web.md`)
-- **ที่รัน UAT:** Kubernetes ของบริษัทเป็นทางหลัก · ถ้าได้ cluster + Kafka ไม่ทัน **2026-11-24** → รัน docker compose บน server / VM ของบริษัทไปก่อน (Mapping ใช้ `docker-compose.yml` เดิมของ repo ได้ — project `prjinsurancevalidation` เดียวกับ Informs) แล้วย้ายขึ้น Kubernetes ระหว่าง UAT
-- **ทำไม:** โค้ดส่วนใหญ่เสร็จก่อนแผน (Informs / หน้า UW 11-17 · mapping ส่งเข้า Informs ได้บนเครื่อง 11-18)
+- **ที่รัน UAT:** Kubernetes ของบริษัทเป็นทางหลัก · ถ้าได้ cluster + Kafka ไม่ทัน **2026-11-24** → รัน docker compose บน server / VM ของบริษัทไปก่อน (Mapping ใช้ `docker-compose.yml` เดิมของ repo ได้ — project `prjinsurancevalidation` เดียวกับ Orders) แล้วย้ายขึ้น Kubernetes ระหว่าง UAT
+- **ทำไม:** โค้ดส่วนใหญ่เสร็จก่อนแผน (Orders / หน้า UW 11-17 · mapping ส่งเข้า Orders ได้บนเครื่อง 11-18)
 - **ผลที่ยอมรับ:** Dev 2 ไม่มีวันเผื่อ (หน้าเว็บ mapping ถึง 11-27 · 11-30 เช้าใช้แก้) — ถ้า 11-25 ช้ากว่าแผน แจ้ง Dev 1 ทันที · ถ้าใช้ docker สำรอง UAT ยังไม่ได้ทดสอบบน Kubernetes
 - **ห้าม:** รับงานแทรกที่ไม่บล็อก UAT ก่อน 11-30 · ใช้ข้อมูลส่วนบุคคลจริงในไฟล์ทดสอบ
 
 ### D-83 Mapping เป็น platform กลางของทุก product — ห้าม fix contract / ปลายทาง / partner ในโค้ด (ผู้ใช้ 2026-11-20)
-- ขอบเขตใน D-70 / D-81 (MTLS → `pa-inform/1` → Informs) = **สิ่งที่อย่างน้อยต้องทำได้** (test case) **ไม่ใช่แบบของระบบ** · ผู้ใช้ตั้งค่าเองผ่านหน้าเว็บ
+- ขอบเขตใน D-70 / D-81 (MTLS → `pa-order/1` → Orders) = **สิ่งที่อย่างน้อยต้องทำได้** (test case) **ไม่ใช่แบบของระบบ** · ผู้ใช้ตั้งค่าเองผ่านหน้าเว็บ
 - ~~**ปลายทาง = รายการใน config ของ deployment** section `Destinations`~~ → **แทนด้วย D-85** (ด้านล่าง)
 - **contract มาจากปลายทาง** มีกี่ตัวก็ได้ · ตรวจ schema แค่ JSON Schema 2020-12 + `$id` ตรง contract version · ไม่มีเงื่อนไขของ product (`insureds[]` เดิมตัดออก)
 - **แปลง / ส่ง อ่านจาก profile ที่ pin ใน config version** · ส่งตาม `connectionKey` · `endpointPath` ไม่ตรง deployment = `NotConfigured` ไม่ส่ง
 - **system field** (`contractVersion`, `fileJobId`, `sourceRowId`, `mappingConfigVersionId`, `outputKey`, `fileName`, `sourceRowNo`, `fileReceivedAt`) **เติมเฉพาะที่ contract ประกาศ** — ไม่มี = ไม่เติม ไม่ block (แทน "ไม่มี `fileReceivedAt` = Blocked")
 - API: `GET /api/mapping/contracts` · `GET /api/mapping/contracts/{version}` (`/` ได้) · `destination-profiles` มี `endpointPath`
-- หน้าเว็บ: wizard ② เลือก contract · ③ ปลายทางที่รับ contract นั้น · ห้ามเขียน "Informs" / "pa-inform/1" ตายตัวในหน้าจอ
-- **ApiContract** = ปลายทางตอบด้วย intake protocol แบบ Informs (`BaseResponse`, 201 / 200 replayed-replaced / 400 / 409 `DUPLICATE_SOURCE_REFERENCE`) — ตอบแบบอื่น = kind ใหม่
+- หน้าเว็บ: wizard ② เลือก contract · ③ ปลายทางที่รับ contract นั้น · ห้ามเขียน "Orders" / "pa-order/1" ตายตัวในหน้าจอ
+- **ApiContract** = ปลายทางตอบด้วย intake protocol แบบ Orders (`BaseResponse`, 201 / 200 replayed-replaced / 400 / 409 `DUPLICATE_SOURCE_REFERENCE`) — ตอบแบบอื่น = kind ใหม่
 - **หน้าจอห้ามเลือก / แสดงค่าแทนผู้ใช้ก่อนถึงขั้นนั้น และห้ามมีค่าตั้งต้นของ partner ใด** (เช่น Excel `.xls` `cp874`, header ตัวพิมพ์ใหญ่, ตำแหน่ง fixed width สมมติ) · รายการตัวเลือกอ่านจาก `GET /capabilities` · array ทำได้หลายรายการ + `emitWhen` ต่อรายการ · Excel รับ `.xls` + `.xlsx`
 - **แก้ M-21** ("phase 1 มีปลายทางเดียว") — งานใหม่ทุกชิ้นต้องคิดแบบหลาย contract / หลายปลายทาง / หลาย partner ก่อน แล้วค่อยใช้ MTLS เป็นตัวทดสอบ
 
@@ -152,6 +152,13 @@ last_updated: 2026-11-26
 - **บังคับว่าง = แถว `Blocked`** row error `RequiredFieldBlank` (stage `Source`) · ข้อมูลดิบยังเก็บ · Preview แสดงเหมือนกัน · เก็บใน `FieldsJson` ของ Source definition (`required` เฉพาะ true)
 - **ชนิด = hint** ไม่ตรวจค่า · ใช้เสนอ `convert` ตอนจับคู่อัตโนมัติ
 - `POST /api/mapping/inspect-file` (multipart `file` + `inputLayout`) คืน `headers` + `samples` ≤ 5 · `IInputReader.InspectAsync` ทั้ง 3 reader
+
+### D-88 ศัพท์ inform → order ทุกชั้น · service Orders (ผู้ใช้ 2026-11-27 ตาม architect)
+- **order = ใบคำขอ 1 ใบ** แทน inform ทุกชั้น · service **Informs → Orders** · GitLab / folder `prjInsuranceValidationOrders` (เปลี่ยน 2026-12-01)
+- **ที่ mapping เห็น:** `POST /api/pa/orders` · contract **`pa-order/1`** (แก้ใน `/1` — ยังไม่มีผู้ใช้จริง) · field ราก **`order`** (เดิม `inform`) · `$id` `insurance-validation/pa-order/1` · คำตอบ `orderId` / `existingOrderId` (เดิม `informId` / `existingInformId`) · connection key `orders` · `GET /api/pa/orders/schema/{version}`
+- **Mapping เป็น platform กลาง (D-83):** ชื่อของตัวเองใช้ชื่อกลาง `DestinationRecordId` / `ExistingDestinationRecordId` (ไม่ใช่ `OrderId`) · prefix `order.` ในตัวแปลง + อ่าน `orderId` จากคำตอบ ผูกกับ contract นี้
+- **ไม่รับชื่อเก่าคู่กัน** — deploy Orders + Mapping + Web พร้อมกันรอบเดียว · คำไทยบนหน้าจอ "ใบคำขอ" คงเดิม
+- **ห้าม:** ใช้ inform / informs ในงานใหม่ (ยกเว้นชื่อ repo และของ motor) · เอกสารก่อนวันนี้ที่ยังเขียน inform อ่านเป็น order
 
 ### D-91 ไฟล์ของ Mapping อยู่บน share ทั้งหมด · สำเนาอยู่ใน folder ของ partner (ผู้ใช้ 2026-12-04)
 - mount share ครั้งเดียวที่ `Paths:InputRoot` (ค่าเริ่มต้น `/data/files`) · ตัด `Paths:SnapshotRoot` / `Paths:ArchiveRoot`
@@ -163,7 +170,7 @@ last_updated: 2026-11-26
 
 ยังไม่มีคำตอบ — ตกลงแล้ว Dev 1 จะลงเป็น `D-xx` ที่ไฟล์นี้ · ข้อที่เป็นเรื่องภายใน mapping Dev 2 บันทึกเป็น `M-xx` ใน `plan.md`
 
-1. **ผลลัพธ์ของ mapping** — สร้าง JSON ตาม contract `pa-inform/1` ตรง ๆ หรือเขียนตาราง normalized แบนก่อนแล้วแปลง? (contract เป็น JSON ซ้อน: ผู้เอาประกัน `insureds[]` + ผู้รับประโยชน์ — ไม่ใช่แถวแบน)
+1. **ผลลัพธ์ของ mapping** — สร้าง JSON ตาม contract `pa-order/1` ตรง ๆ หรือเขียนตาราง normalized แบนก่อนแล้วแปลง? (contract เป็น JSON ซ้อน: ผู้เอาประกัน `insureds[]` + ผู้รับประโยชน์ — ไม่ใช่แถวแบน)
 2. **การแปลงค่าเขียนแบบไหน** — ใช้ Transformation Program ของ demo (Phase 19) หรือโค้ดเฉพาะ MTLS ไปก่อน
 3. **รูปแบบไฟล์ MTLS** ที่อ่านจริง
 4. **เติมทายาทตามกฎหมาย** (BR-035) อยู่ตรงไหนของ config mapping ของ MTLS
@@ -174,8 +181,8 @@ last_updated: 2026-11-26
 9. **Kafka topic ของ mapping** (ถ้าใช้) ที่ต้องขอบริษัท · การรันบน Kubernetes (อ่าน folder บน share, worker ทำงานตลอด)
 
 ### D-85 ผู้ใช้สร้าง contract เองบนหน้าเว็บ · deployment ตั้งแค่ `Connections` (ผู้ใช้ 2026-11-23 — แทนข้อ "ปลายทาง = รายการใน config" ของ D-83)
-- เหตุ: ล้าง DB แล้วหน้า Contract ยังมี `pa-inform/1` (มาจาก `Destinations` ใน `appsettings.Local.json` + `GET /contracts` ดึง schema เอง) — ระบบกลางต้องเริ่มว่าง ผู้ใช้สร้างเอง
-- **deployment:** section `Connections[]` = `Key` · `BaseUrl` · `TimeoutSeconds` · `MaxResponseBytes` (auth ภายหลัง) · env `Connections__0__BaseUrl` · Local: `informs` → `http://localhost:5176` · docker: `http://informs:8080`
+- เหตุ: ล้าง DB แล้วหน้า Contract ยังมี `pa-order/1` (มาจาก `Destinations` ใน `appsettings.Local.json` + `GET /contracts` ดึง schema เอง) — ระบบกลางต้องเริ่มว่าง ผู้ใช้สร้างเอง
+- **deployment:** section `Connections[]` = `Key` · `BaseUrl` · `TimeoutSeconds` · `MaxResponseBytes` (auth ภายหลัง) · env `Connections__0__BaseUrl` · Local: `orders` → `http://localhost:5176` · docker: `http://orders:8080`
 - **หน้า Contract › "สร้าง contract":** ชื่อ contract (= contract version, ห้ามซ้ำ, เปลี่ยนไม่ได้) · ช่องทางเชื่อมต่อ (เลือกจาก `Connections`) · path ที่ส่ง (POST) · **schema** · เหตุผล
 - **schema กำหนดใน Mapping — ไม่มี path ของ schema / ไม่ดึงจากปลายทาง** (แก้ 11-23: ผู้ใช้ไม่รู้ path · legacy ไม่มี endpoint schema): วางตัวอย่าง JSON → ตาราง field + ติ๊กบังคับ → สร้าง JSON Schema 2020-12 (`$id` = ชื่อ) · หรืออัปโหลดไฟล์ JSON Schema · API รับ `schema` เป็น JSON ตรวจแบบทั่วไป · ไม่ผ่าน = ไม่บันทึก
 - **หน้าเว็บ (แก้รอบ 2):** `/mapping/contracts/new` · `/mapping/contracts/edit?version=…` · **ตาราง field** (Path · ชนิด · บังคับ · ว่างได้ · ค่าที่ยอมรับ · คำอธิบาย · `.` คั่นชั้น · `[]` = รายการ) → สร้าง JSON Schema · ชนิด `text` / `integer` / `number` / `boolean` / `date` / `datetime` · เติมตารางจากตัวอย่าง JSON หรือไฟล์ JSON Schema · ไฟล์ที่ไม่แก้ตาราง = เก็บตามเดิม · `GET /api/mapping/contract-schemas/{name}?revision=n`
@@ -185,7 +192,7 @@ last_updated: 2026-11-26
 - **ลบได้เมื่อไม่มี config version ใช้รุ่นใด** (ซ่อน) · สร้างชื่อเดิมใหม่ = รุ่นถัดไป
 - **Mapping ไม่เรียกปลายทางเรื่อง schema** — ช่องทางใช้ตอนส่งเท่านั้น · DB ใหม่ = หน้า Contract ว่าง
 - **hash ของปลายทางไม่รวม `BaseUrl`** — ส่งจริงหา `BaseUrl` จาก `Connections` ด้วย key ที่ pin · ไม่มี key = `NotConfigured`
-- ทดสอบ MTLS: ผู้ใช้สร้าง `pa-inform/1` เองจากหน้าเว็บ (connection `informs`, ส่ง `/api/pa/informs`, อัปโหลดไฟล์ `pa-inform-1.schema.json` ของ Informs)
+- ทดสอบ MTLS: ผู้ใช้สร้าง `pa-order/1` เองจากหน้าเว็บ (connection `orders`, ส่ง `/api/pa/orders`, อัปโหลดไฟล์ `pa-order-1.schema.json` ของ Orders)
 - ยอมรับ: schema อาจไม่ตรงปลายทางจริง → รู้ตอนส่ง (400 → `ContractRejected`) · legacy (ยังไม่รู้ระบบ) = ชนิดปลายทางใหม่ภายหลัง
 
 ### D-86 Mapping Profile: หัวชุดก่อน · ร่างเก็บที่ server แก้ทุกขั้นได้จน activate · badge ตรวจข้ามขั้น · ตารางต้นทางสร้างตอน activate ครั้งแรก (ผู้ใช้ 2026-11-24)

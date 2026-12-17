@@ -16,7 +16,7 @@ last_updated: 2026-11-19
 
 | คน | หน้าที่ |
 |---|---|
-| **Dev 1** (ผู้ดูแล Insurance Validation: repo Informs / Products / Web) | ดูแล `glossary.md` / `rules.md` / ไฟล์นี้ · ตอบคำถามธุรกิจ · ตกลงเรื่องที่กระทบ contract / ขอบเขต · **ตามความคืบหน้าจาก `plan.md`** |
+| **Dev 1** (ผู้ดูแล Insurance Validation: repo Orders / Products / Web) | ดูแล `glossary.md` / `rules.md` / ไฟล์นี้ · ตอบคำถามธุรกิจ · ตกลงเรื่องที่กระทบ contract / ขอบเขต · **ตามความคืบหน้าจาก `plan.md`** |
 | **Dev 2** (mapping ทั้งก้อน) | เขียน **`plan.md`** (แผน + ความคืบหน้า) เอง · โค้ดใน repo `prjInsuranceValidationMapping` + หน้าเว็บ mapping ใน `prjInsuranceValidationWeb` · ตัดสินเรื่องภายใน mapping (`M-xx`) |
 
 ## ไฟล์ในโฟลเดอร์นี้
@@ -24,14 +24,14 @@ last_updated: 2026-11-19
 | ไฟล์ | เนื้อหา | ผู้แก้ |
 |---|---|---|
 | `README.md` | ไฟล์นี้ — ขอบเขต วันสำคัญ ที่มาของเอกสาร | Dev 1 |
-| [`glossary.md`](glossary.md) | ศัพท์ที่ทั้งโปรเจคใช้ร่วม (inform, product / package, sale channel, …) | Dev 1 |
+| [`glossary.md`](glossary.md) | ศัพท์ที่ทั้งโปรเจคใช้ร่วม (order, product / package, sale channel, …) | Dev 1 |
 | [`rules.md`](rules.md) | กฎธุรกิจ (`BR-xxx`) + การตัดสินใจของโปรเจค (`D-xx`) ที่ mapping ต้องทำตาม + คำถามที่ต้องตกลงตอน kickoff | Dev 1 |
-| [`contract-pa-inform.md`](contract-pa-inform.md) | **contract ที่ mapping ส่งเข้า Informs** — column MTLS → path, ตัวอย่าง JSON, response แต่ละแบบ + mapping ต้องทำอะไร | Dev 1 |
+| [`contract-pa-order.md`](contract-pa-order.md) | **contract ที่ mapping ส่งเข้า Orders** — column MTLS → path, ตัวอย่าง JSON, response แต่ละแบบ + mapping ต้องทำอะไร | Dev 1 |
 | [`mtls-file.md`](mtls-file.md) | รูปแบบไฟล์ MTLS (encoding, column, แถว `C`) + สิ่งที่ต้องระวังตอนแปลงค่า | Dev 1 |
 | [`web.md`](web.md) | หลักร่วมของหน้าเว็บ + กฎของ repo Web ที่หน้า mapping ต้องทำตาม | Dev 1 |
 | [`plan.md`](plan.md) | **ไฟล์กลาง** — แผนงาน mapping (Dev 2 วางแผนเป็น bullet) + อัปเดตความคืบหน้า + การตัดสินใจ `M-xx` + คำถามระหว่างกัน | **ทั้งคู่** (ส่วนไหนใครเขียน ดูหัวไฟล์) |
 
-ลำดับอ่านครั้งแรก: ไฟล์นี้ → `glossary.md` → `rules.md` → `contract-pa-inform.md` → `mtls-file.md` → `web.md` (ก่อนทำหน้าเว็บ)
+ลำดับอ่านครั้งแรก: ไฟล์นี้ → `glossary.md` → `rules.md` → `contract-pa-order.md` → `mtls-file.md` → `web.md` (ก่อนทำหน้าเว็บ)
 
 ## เปิด workspace
 
@@ -43,15 +43,15 @@ last_updated: 2026-11-19
 
 ทำ:
 - อ่านไฟล์ partner **MTLS** (partner แรกและ partner เดียวของ phase 1)
-- config mapping ของ MTLS → JSON ตาม contract **`pa-inform/1`**
-- ส่งเข้า service Informs `POST /api/pa/informs` **ทีละใบ** + idempotency key + retry + **delivery log**
+- config mapping ของ MTLS → JSON ตาม contract **`pa-order/1`**
+- ส่งเข้า service Orders `POST /api/pa/orders` **ทีละใบ** + idempotency key + retry + **delivery log**
 - **หน้าเว็บ mapping** ใน repo Web (ตั้งค่า mapping / ดูผลการส่ง — ขอบเขตละเอียดตกลงตอน kickoff)
 - deploy บน **Kubernetes** ของบริษัท (แทน IIS ที่เขียนไว้ใน D-70)
 
 ไม่ทำ:
 - partner อื่น
 - แผน `plan-mapping-api-modernization.md` (Windows Service / ตาราง FileProcessing)
-- เขียนตารางของ Informs ตรง — ส่งผ่าน API เท่านั้น (D-02)
+- เขียนตารางของ Orders ตรง — ส่งผ่าน API เท่านั้น (D-02)
 
 ## วันสำคัญ (D-81 — แผนรวมฉบับ 5, 2026-11-19)
 
@@ -61,8 +61,8 @@ last_updated: 2026-11-19
 |---|---|
 | 11-13 | ✅ Dev 1 ส่งไฟล์ทดสอบ MTLS 2,556 แถว (ไม่ใช่ข้อมูลจริง) |
 | 11-16 (จ.) | ✅ kickoff Dev 1 + Dev 2 · ✅ อ่านไฟล์ทดสอบครบ + JSON ผ่าน schema ทุกแถว (M2.4) |
-| 11-18 | ✅ ส่งเข้า Informs + retry + delivery log บนเครื่อง (M4.1–M4.3) |
-| 11-19 – 11-20 | M4.4 ส่งเข้า Informs ตัวจริงบนเครื่อง · health probe · **API จัดการ config** · Dev 1 review route / DTO (Q8) |
+| 11-18 | ✅ ส่งเข้า Orders + retry + delivery log บนเครื่อง (M4.1–M4.3) |
+| 11-19 – 11-20 | M4.4 ส่งเข้า Orders ตัวจริงบนเครื่อง · health probe · **API จัดการ config** · Dev 1 review route / DTO (Q8) |
 | **11-23 (จ.)** | **ไฟล์ทดสอบเข้าทาง mapping ผ่านการตรวจครบบนเครื่อง** (ทดสอบร่วมกับ Dev 1) · script ติดตั้ง config MTLS |
 | 11-24 | ตัดสินที่รัน UAT: Kubernetes หรือ docker บน server (D-81) |
 | 11-25 (พ.) | จุดเช็ค: หน้า Jobs + Configs ใช้ได้บนเครื่อง (ช้า → แจ้ง Dev 1 ทันที) |
@@ -80,4 +80,4 @@ last_updated: 2026-11-19
 | `prjInsuranceValidationWeb` | หน้าเว็บ (Angular 21 + PrimeNG 21) — หน้า mapping อยู่ `features/mapping/` |
 | `prjInsuranceValidationOrders` | service ที่รับใบ — ไฟล์ contract ตัวจริง `src/Orders/Orders.Api/Contracts/PaOrder/pa-order-1.schema.json` |
 
-> ⚠️ `src/MappingDemo.Api/ContractFixtures/pa-inform-v1.json` ใน demo อาจเก่ากว่า contract ตัวจริง (contract เปลี่ยนเป็น `insureds[]` วันที่ 2026-11-12) — ให้ใช้ไฟล์จาก repo Informs เสมอ
+> ⚠️ `src/MappingDemo.Api/ContractFixtures/pa-inform-v1.json` ใน demo อาจเก่ากว่า contract ตัวจริง (contract เปลี่ยนเป็น `insureds[]` วันที่ 2026-11-12) — ให้ใช้ไฟล์จาก repo Orders เสมอ

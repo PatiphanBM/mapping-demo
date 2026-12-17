@@ -19,20 +19,20 @@
 
 | repo | path | ลักษณะ | แก้ได้ไหม |
 |---|---|---|---|
-| **prjInsuranceValidationMapping** | `../prjInsuranceValidationMapping` | **service Mapping** (.NET 10, schema `mapping`, :5177) — อ่านไฟล์ partner → JSON `pa-inform/1` → ส่งเข้า Informs · Dev 1 ทำโครงไว้ให้แล้ว โค้ดข้างใน Dev 2 ทำ | ✅ แก้ + commit ได้ |
+| **prjInsuranceValidationMapping** | `../prjInsuranceValidationMapping` | **service Mapping** (.NET 10, schema `mapping`, :5177) — อ่านไฟล์ partner → JSON `pa-order/1` → ส่งเข้า Orders · Dev 1 ทำโครงไว้ให้แล้ว โค้ดข้างใน Dev 2 ทำ | ✅ แก้ + commit ได้ |
 | **prjInsuranceValidationWeb** | `../prjInsuranceValidationWeb` | หน้าเว็บ (Angular 21 + PrimeNG 21) — **Dev 2 ทำเฉพาะหน้า mapping** `src/app/features/mapping/` + `core/mapping-api.ts` · ส่วนอื่น (UW / Config) เป็นของ Dev 1 | ✅ เฉพาะส่วน mapping ตามกฎ `CLAUDE.md` ของ Web |
 | **prjInsuranceValidationOrders** | `../prjInsuranceValidationOrders` | service ที่รับใบคำขอ (ของ Dev 1) — มี **JSON Schema ตัวจริง** ของ contract (`src/Orders/Orders.Api/Contracts/PaOrder/pa-order-1.schema.json`) และเป็นตัวอย่างของ worker / outbox / Kafka / HTTP client ที่ Mapping ต้องทำแบบเดียวกัน | ❌ อ่านอย่างเดียว |
 | mapping-demo (repo นี้) | `.` | เอกสาร (`docs/mapping-phase-1/`) + โค้ด demo (reference) | เอกสาร ✅ · โค้ด demo ไม่แก้ |
 
 ## แก้โค้ดจาก workspace นี้
 
-- **อ่าน `CLAUDE.md` / `AGENTS.md` ของ repo นั้นก่อนแก้โค้ด** — โครงและวิธีเขียนโค้ดอยู่ที่นั่น (โครงต้องเหมือน Products / Informs — D-77)
+- **อ่าน `CLAUDE.md` / `AGENTS.md` ของ repo นั้นก่อนแก้โค้ด** — โครงและวิธีเขียนโค้ดอยู่ที่นั่น (โครงต้องเหมือน Products / Orders — D-77)
 - **ก่อนแก้ source code ทุกครั้ง: บอกว่าจะแก้อะไร (ไฟล์ไหน แก้ / สร้าง / ลบอะไร) แล้วรอยืนยันก่อน** — ใช้คำยืนยันของครั้งก่อนแทนไม่ได้
 - **commit เมื่อสั่งเท่านั้น** (ทั้ง repo โค้ดและ repo นี้) · ก่อน commit repo Mapping ต้องผ่าน `./scripts/check.ps1`
-- **ทดสอบกับ Informs ต้องใช้รุ่นล่าสุดเสมอ** (ผู้ใช้ 2026-11-24): ก่อนปิดงานที่แตะการส่งเข้าปลายทาง / contract / delivery และก่อน commit งานชุดใหญ่ของ Mapping ให้รัน `./scripts/test-e2e.ps1 -InformsSource <checkout Informs> -Gate` โดย
-  1. `git -C <checkout Informs> fetch` แล้วใช้ **`origin/develop` ล่าสุด** (checkout ต้องไม่มีงานค้าง — ถ้ามี ให้ clone ชั่วคราวแทน)
-  2. **ห้ามใช้ `-NoBuild` กับ image ของ Informs รุ่นเก่า** — ใช้ `-NoBuild` ได้เฉพาะเมื่อ tag `m44-<commit>` ตรงกับ `origin/develop` ล่าสุด
-  3. บันทึกเลข commit ของ Informs + ผล (unit / integration / external E2E) ใน `plan.md` §1 — ผลที่ใช้ Informs รุ่นเก่าห้ามนับเป็นหลักฐานของโค้ดรุ่นใหม่
+- **ทดสอบกับ Orders ต้องใช้รุ่นล่าสุดเสมอ** (ผู้ใช้ 2026-11-24): ก่อนปิดงานที่แตะการส่งเข้าปลายทาง / contract / delivery และก่อน commit งานชุดใหญ่ของ Mapping ให้รัน `./scripts/test-e2e.ps1 -OrdersSource <checkout Orders> -Gate` โดย
+  1. `git -C <checkout Orders> fetch` แล้วใช้ **`origin/develop` ล่าสุด** (checkout ต้องไม่มีงานค้าง — ถ้ามี ให้ clone ชั่วคราวแทน)
+  2. **ห้ามใช้ `-NoBuild` กับ image ของ Orders รุ่นเก่า** — ใช้ `-NoBuild` ได้เฉพาะเมื่อ tag `m44-<commit>` ตรงกับ `origin/develop` ล่าสุด
+  3. บันทึกเลข commit ของ Orders + ผล (unit / integration / external E2E) ใน `plan.md` §1 — ผลที่ใช้ Orders รุ่นเก่าห้ามนับเป็นหลักฐานของโค้ดรุ่นใหม่
 - **แก้เอกสาร** ใน `docs/mapping-phase-1/` ส่วนที่ Dev 2 ดูแล **ไม่ต้องถามก่อน**
 - **ทุกการแก้ (โค้ดหรือเอกสาร) ต้องสรุปตอนท้ายของคำตอบ ว่าแก้อะไร ที่ไฟล์ไหน**
 - รัน build / test / `scripts/check.ps1` / `scripts/up.ps1` ได้เลย · **คำสั่งที่ลบ / แก้ DB ของบริษัทให้คนรันเอง** · DB ใน docker บนเครื่อง (port 5433) แก้ได้
@@ -49,7 +49,7 @@ mapping-demo/
 │   ├── README.md                  ← ขอบเขต วันสำคัญ (Dev 1)
 │   ├── glossary.md                ← ศัพท์ร่วมของโปรเจค (Dev 1)
 │   ├── rules.md                   ← กฎธุรกิจ BR-xxx + การตัดสินใจ D-xx + คำถาม kickoff (Dev 1)
-│   ├── contract-pa-inform.md      ← contract ที่ mapping ส่งเข้า Informs (Dev 1)
+│   ├── contract-pa-order.md      ← contract ที่ mapping ส่งเข้า Orders (Dev 1)
 │   ├── mtls-file.md               ← รูปแบบไฟล์ MTLS + ข้อระวังตอนแปลงค่า (Dev 1)
 │   ├── web.md                     ← หลักร่วมของหน้าเว็บ + กฎ repo Web (Dev 1)
 │   ├── plan.md                    ← **ไฟล์กลาง Dev 1 + Dev 2**: แผน (Dev 2 เขียน) + ความคืบหน้า + M-xx + คำถาม
@@ -62,7 +62,7 @@ mapping-demo/
 
 | ไฟล์ | ใครแก้ | หมายเหตุ |
 |---|---|---|
-| `AGENTS.md`, `CLAUDE.md`, `mti-mapping.code-workspace`, `docs/mapping-phase-1/{README,glossary,rules,contract-pa-inform,mtls-file,web}.md` | **Dev 1** (คัดจากเอกสารกลาง) | Dev 2 **ห้ามแก้เอง** — ถ้าเห็นว่าผิด / ขาด / ขัดกับโค้ด ให้เขียนลงหัวข้อ "คำถาม / ข้อเสนอถึง Dev 1" ใน `plan.md` แล้วบอก Dev 1 |
+| `AGENTS.md`, `CLAUDE.md`, `mti-mapping.code-workspace`, `docs/mapping-phase-1/{README,glossary,rules,contract-pa-order,mtls-file,web}.md` | **Dev 1** (คัดจากเอกสารกลาง) | Dev 2 **ห้ามแก้เอง** — ถ้าเห็นว่าผิด / ขาด / ขัดกับโค้ด ให้เขียนลงหัวข้อ "คำถาม / ข้อเสนอถึง Dev 1" ใน `plan.md` แล้วบอก Dev 1 |
 | `docs/mapping-phase-1/plan.md` | **ทั้งคู่** — ไฟล์กลาง | ส่วนไหนใครเขียน ดูตารางหัวไฟล์ · Dev 2 วางแผน + อัปเดตความคืบหน้า · Dev 1 ตามงาน + ตอบคำถาม |
 | ไฟล์ออกแบบอื่นในโฟลเดอร์นี้ | **Dev 2** | |
 | `CONTEXT.md` | Dev 2 | ต้อง**ไม่ขัด**กับ `glossary.md` |
@@ -96,7 +96,7 @@ mapping-demo/
 
 ใช้ทุกที่ ทั้งเอกสาร ชื่อ class / field / ตาราง / route:
 
-- **inform** = ใบคำขอ 1 ใบ · ห้ามใช้ `proposal` ในงานใหม่ (เอกสาร demo เก่ายังใช้ ให้อ่านเป็น inform)
+- **order** = ใบคำขอ 1 ใบ (D-88, 2026-11-27 — เดิมเรียก inform) · service **Orders** (เดิม Informs) · ห้ามใช้ `inform` / `proposal` ในงานใหม่ (เอกสาร demo เก่ายังใช้ ให้อ่านเป็น order) · ⚠️ order ≠ "ลำดับ" (`ORDER BY`) — ตัวแปรลำดับใช้ `sortOrder` / `sequence`
 - **product group** (`PA`) → **contract type** (`PAC`) → **product** (`MTLSPA`) → **package** (`MTL2`) · ห้ามใช้คำ `campaign` ในงานใหม่
 - **partner code** (`MTLS`) ≠ channel · **sale channel** = `FILE` / `MAIL` / `ONLINE`
 - **issue** = ออกกรมธรรม์เท่านั้น · ผลตรวจเรียก **validation message**
@@ -109,7 +109,7 @@ mapping-demo/
 
 | เรื่อง | ใครตัดสิน | บันทึกที่ไหน |
 |---|---|---|
-| contract `pa-inform/1`, เส้นแบ่งงาน mapping / Informs / Client API (D-06), ขอบเขต phase 1, วันส่งงาน | **ต้องตกลงกับ Dev 1 ก่อน** — Dev 2 เสนอใน `plan.md` | Dev 1 ลง `rules.md` เป็น `D-xx` |
+| contract `pa-order/1`, เส้นแบ่งงาน mapping / Orders / Client API (D-06), ขอบเขต phase 1, วันส่งงาน | **ต้องตกลงกับ Dev 1 ก่อน** — Dev 2 เสนอใน `plan.md` | Dev 1 ลง `rules.md` เป็น `D-xx` |
 | เรื่องภายใน mapping: ตารางใน schema `mapping`, วิธีอ่านไฟล์, retry / ความขนานตอนส่ง, โครงของ config mapping, หน้าเว็บ mapping | **Dev 2 ตัดสินเองได้** | `plan.md` หัวข้อ "การตัดสินใจของ mapping" เลข `M-01`, `M-02`, … |
 
 รูปแบบการบันทึก (เหมือน `D-xx` ของโปรเจค):
